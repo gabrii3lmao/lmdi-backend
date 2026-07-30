@@ -174,6 +174,19 @@ export class UserController {
     }
   };
 
+  updateProfile = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const { name } = req.body;
+
+      const user = await this._userService.updateProfile(userId, { name });
+
+      return res.json(user);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   getProfile = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.id;

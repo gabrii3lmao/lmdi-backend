@@ -236,6 +236,33 @@ export class UserService {
     return await this._userRepository.updateAvatar(userId, avatarUrl);
   }
 
+  async updateProfile(userId: string, data: { name?: string; email?: string }) {
+    const user = await this._userRepository.findById(userId);
+    if (!user) {
+      throw new HttpException("User not found", 404);
+    }
+
+    if (data.name) {
+      user.name = data.name;
+    }
+    if (data.email && data.email !== user.email) {
+      const existing = await this._userRepository.findByEmail(data.email);
+      if (existing) {
+        throw new HttpException("Email already in use", 400);
+      }
+      user.email = data.email;
+    }
+
+    await user.save();
+
+    return {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      avatarUrl: user.avatarUrl || undefined,
+    };
+  }
+
   async deleteUser(userId: string) {
     const user = await this._userRepository.findById(userId);
     if (!user) {
