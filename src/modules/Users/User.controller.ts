@@ -2,9 +2,7 @@ import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
 import type { UserService } from "./User.service.js";
 import { userValidationSchema, loginValidationSchema } from "./dto/User.dto.js";
-import { verifyRefreshToken } from "../../config/jwtService.js";
 import { UserRepository } from "./User.repository.js";
-import generateToken from "../../config/jwtService.js";
 import { EmailService } from "./Email.service.js";
 
 export class UserController {
@@ -47,7 +45,7 @@ export class UserController {
     }
   };
 
-  logout = async (_req: Request, res: Response, next: NextFunction) => {
+  logout = async (_req: Request, res: Response) => {
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: true,
@@ -128,7 +126,7 @@ export class UserController {
     }
   };
 
-  refreshToken = async (req: Request, res: Response, next: NextFunction) => {
+  refreshToken = async (req: Request, res: Response) => {
     const incomingToken = req.cookies.refreshToken;
 
     if (!incomingToken) {
@@ -147,7 +145,7 @@ export class UserController {
       });
 
       return res.json({ accessToken });
-    } catch (error) {
+    } catch {
       res.clearCookie("refreshToken", {
         httpOnly: true,
         secure: true,
@@ -156,6 +154,23 @@ export class UserController {
       return res
         .status(401)
         .json({ message: "Refresh token inválido ou expirado" });
+    }
+  };
+
+  uploadAvatar = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const { avatarUrl } = req.body;
+
+      if (!avatarUrl) {
+        return res.status(400).json({ message: "avatarUrl é obrigatório" });
+      }
+
+      await this._userService.updateAvatar(userId, avatarUrl);
+
+      return res.json({ message: "Avatar atualizado com sucesso!", avatarUrl });
+    } catch (error) {
+      next(error);
     }
   };
 

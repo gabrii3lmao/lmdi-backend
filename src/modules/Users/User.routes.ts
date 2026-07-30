@@ -15,6 +15,7 @@ authRouter.post("/signout", authMiddleware, userController.logout);
 authRouter.post("/refresh-token", userController.refreshToken);
 authRouter.post("/google", userController.googleLogin);
 authRouter.get("/me", authMiddleware, userController.getProfile);
+authRouter.patch("/avatar", authMiddleware, userController.uploadAvatar);
 authRouter.delete(
   "/delete-account",
   authMiddleware,

@@ -4,7 +4,6 @@ import type { ExamRepository } from "../../modules/Exams/Exam.repository.js";
 import type { ClassRepository } from "../../modules/Classes/Class.repository.js";
 import type { SubmissionRepository } from "../../modules/Submission/Submission.repository.js";
 import type { SubmissionService } from "../../modules/Submission/Submission.service.js";
-import { HttpException } from "../../config/errorHandler.js";
 
 vi.mock("../../modules/Submission/Grade.service.js", () => ({
   gradeExam: vi.fn(),
@@ -58,6 +57,7 @@ describe("ExamService", () => {
 
     submissionRepoMock = {
       deleteManyByExamId: vi.fn(),
+      findByExamId: vi.fn().mockResolvedValue([]),
     };
 
     submissionServiceMock = {
@@ -128,7 +128,7 @@ describe("ExamService", () => {
       } as any);
       vi.mocked(submissionServiceMock.getSubmissionsByExam!).mockResolvedValue([]);
 
-      const result = await service.updateExam("exam-1", updateData, "teacher-1");
+      await service.updateExam("exam-1", updateData, "teacher-1");
 
       expect(examRepoMock.findByIdAndTeacher).toHaveBeenCalledWith("exam-1", "teacher-1");
       expect(examRepoMock.update).toHaveBeenCalledWith("exam-1", updateData);

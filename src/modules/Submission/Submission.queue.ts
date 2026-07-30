@@ -4,6 +4,7 @@ import { Redis } from "ioredis";
 import { processarGabaritoUnico } from "./Template.service.js";
 import { gradeExam } from "./Grade.service.js";
 import { SubmissionRepository } from "./Submission.repository.js";
+import { getIO } from "../../config/socket.js";
 
 const redisConnection = new Redis(
   process.env.REDIS_URL || "redis://127.0.0.1:6379",
@@ -26,7 +27,7 @@ export interface ProcessSubmissionJob {
 }
 
 export const submissionQueue = new Queue("process-submissions", {
-  connection: redisConnection as any,
+  connection: redisConnection,
 });
 
 const submissionRepo = new SubmissionRepository();
@@ -41,30 +42,57 @@ const worker = new Worker(
 
       const gradeResult = gradeExam(answerKey, studentMarks, questionsCount);
 
-      await submissionRepo.updateStatusAndScore(submissionId, {
+      const updated = await submissionRepo.updateStatusAndScore(submissionId, {
         status: "success",
         totalCorrect: gradeResult.totalCorrect,
         score: gradeResult.score,
         details: gradeResult.details,
       });
+
+      const io = getIO();
+      if (io) {
+        const submission = updated ?? await submissionRepo.findById(submissionId);
+        if (submission) {
+          io.to(`user:${submission.userId}`).emit("submission:completed", {
+            submissionId,
+            examId: submission.examId,
+            status: "success",
+            score: gradeResult.score,
+            studentName: submission.studentName,
+          });
+        }
+      }
     } catch (error) {
       console.error(`Erro ao processar job ${job.id}:`, error);
       throw error;
     }
   },
   {
-    connection: redisConnection as any,
+    connection: redisConnection,
     concurrency: 2,
   },
 );
 
-worker.on("failed", async (job, err) => {
+worker.on("failed", async (job, _err) => {
   if (job) {
     if (job.attemptsMade === job.opts.attempts) {
       console.log(`Job ${job.id} esgotou as tentativas e falhou.`);
-      await submissionRepo.updateStatusAndScore(job.data.submissionId, {
+      const updated = await submissionRepo.updateStatusAndScore(job.data.submissionId, {
         status: "error",
       });
+
+      const io = getIO();
+      if (io) {
+        const submission = updated ?? await submissionRepo.findById(job.data.submissionId);
+        if (submission) {
+          io.to(`user:${submission.userId}`).emit("submission:completed", {
+            submissionId: job.data.submissionId,
+            examId: job.data.examId,
+            status: "error",
+            studentName: submission.studentName,
+          });
+        }
+      }
     } else {
       console.log(
         `Job ${job.id} falhou (tentativa ${job.attemptsMade}). Tentando novamente...`,

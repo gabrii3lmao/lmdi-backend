@@ -1,7 +1,14 @@
+interface IDetail {
+  question: number;
+  marked: string | null;
+  correct: string;
+  status: "correct" | "incorrect" | "invalid";
+}
+
 interface IGraderResult {
   totalCorrect: number;
   score: number;
-  details: any[];
+  details: IDetail[];
 }
 
 export const gradeExam = (
@@ -22,7 +29,7 @@ export const gradeExam = (
       question: index + 1,
       marked,
       correct: correctAnswer,
-      status: isCorrect ? "correct" : "incorrect",
+      status: isCorrect ? "correct" as const : "incorrect" as const,
     };
   });
 

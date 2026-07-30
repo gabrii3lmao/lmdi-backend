@@ -15,7 +15,7 @@ export default (req: Request, res: Response, next: NextFunction) => {
 
     req.user = { id: decoded.id };
     return next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: "Token inválido ou expirado." });
   }
 };

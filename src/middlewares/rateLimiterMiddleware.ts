@@ -6,8 +6,8 @@ let store;
 
 try {
   store = new RedisStore({
-   //@ts-ignore
-    sendCommand: (...args: string[]) => redisClient.call(...args),
+    //@ts-expect-error - sendCommand expects a different signature
+    sendCommand: async (...args: string[]) => redisClient.call(...args),
   });
 } catch {
   console.warn("Redis unavailable — using memory store for rate limiter");

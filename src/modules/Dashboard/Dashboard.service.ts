@@ -1,7 +1,6 @@
-import { ClassRepository } from "../Classes/Class.repository.js";
-import { ExamRepository } from "../Exams/Exam.repository.js";
-import { SubmissionRepository } from "../Submission/Submission.repository.js";
-
+import type { ClassRepository } from "../Classes/Class.repository.js";
+import type { ExamRepository } from "../Exams/Exam.repository.js";
+import type { SubmissionRepository } from "../Submission/Submission.repository.js";
 export class DashboardService {
   constructor(
     private readonly _classRepo: ClassRepository,
@@ -37,13 +36,13 @@ export class DashboardService {
         averageScore: averageScore ? Number(averageScore.toFixed(1)) : 0,
       },
       recentClasses,
-      recentActivity: recentActivity.map((s: any) => ({
-        studentName: s.studentName,
-        examTitle: s.examId?.title ?? "Desconhecido",
-        className: s.classId?.name ?? "Desconhecida",
-        score: s.score,
-        status: s.status,
-        createdAt: s.createdAt,
+      recentActivity: (recentActivity as unknown as Array<Record<string, unknown>>).map((s) => ({
+        studentName: s.studentName as string,
+        examTitle: (s.examId as Record<string, unknown>)?.title as string ?? "Desconhecido",
+        className: (s.classId as Record<string, unknown>)?.name as string ?? "Desconhecida",
+        score: s.score as number,
+        status: s.status as string,
+        createdAt: s.createdAt as string,
       })),
     };
   }

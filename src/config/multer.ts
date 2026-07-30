@@ -33,11 +33,25 @@ export function generateUploadSignature(): UploadSignature {
   };
 }
 
+export function extractPublicId(imageUrl: string): string | null {
+  try {
+    const url = new URL(imageUrl);
+    const segments = url.pathname.split("/");
+    const uploadIndex = segments.indexOf("upload");
+    if (uploadIndex === -1) return null;
+    const publicIdWithExt = segments.slice(uploadIndex + 2).join("/");
+    const dotIndex = publicIdWithExt.lastIndexOf(".");
+    return dotIndex === -1 ? publicIdWithExt : publicIdWithExt.slice(0, dotIndex);
+  } catch {
+    return null;
+  }
+}
+
 export const deleteImage = async (publicId: string): Promise<void> => {
   try {
     await cloudinary.uploader.destroy(publicId);
   } catch (error) {
     console.error("Erro ao deletar imagem do Cloudinary:", error);
-    throw new Error("Failed to delete image from Cloudinary");
+    throw new Error("Failed to delete image from Cloudinary", { cause: error });
   }
 };

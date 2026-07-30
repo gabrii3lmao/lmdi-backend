@@ -9,9 +9,13 @@ npm test            # vitest (all .spec.ts under src/tests/)
 npm run test:submissions  # vitest tests/Submissions/
 npm run test:exams        # vitest tests/Exams/
 npm run test:classes      # vitest tests/Classes/
+npm run test:dashboard    # vitest tests/Dashboard/
+npm run test:users        # vitest tests/Users/
+npm run typecheck         # tsc --noEmit
+npm run lint              # eslint src/
+npm run lint:fix          # eslint src/ --fix
 docker compose up -d --build  # runs app + MongoDB 7 + Redis 7
 ```
-No `lint` or `typecheck` script exists.
 
 ## Imports
 TS files use **`.js` extensions** in relative imports (required by `nodenext` + `verbatimModuleSyntax`):
@@ -41,11 +45,16 @@ import authMiddleware from "../../middlewares/authMiddleware.js";
 ## Error Handling
 Throw `HttpException` from services (never `res.status`). Controllers catch and call `next(error)`.
 
+## WebSocket
+- `src/config/socket.ts` — Socket.IO server attached to the HTTP server in `src/index.ts`.
+- Auth via JWT in `socket.handshake.auth.token`. Users join room `user:{userId}`.
+- `Submission.queue.ts` emits `submission:completed` to `user:{userId}` on success or final error.
+- Client connects with `io("url", { auth: { token } })` and listens for `submission:completed`.
+
 ## Workers (auto-started on boot)
 `src/config/workers.ts` is imported in `src/index.ts` and side-effect-imports:
-- `Submission.queue.ts` — defines `process-submissions` queue + worker (concurrency 2). Processes images via Gemini AI.
-- `Email.worker.ts` — defines worker for `email-queue` (sends password reset emails).
-- Redis connections: Email queue exports shared `connection` (also used by rate limiter). Submission queue creates its own.
+- `Submission.queue.ts` — defines `process-submissions` queue + worker (concurrency 2). Processes images via Gemini AI. Emits WebSocket events on completion.
+- Redis connections: Submission queue creates its own connection.
 
 ## Auth / Tokens
 - `generateToken()` in `src/config/jwtService.ts` returns `{ accessToken, refreshToken }`.

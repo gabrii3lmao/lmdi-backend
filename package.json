@@ -11,7 +11,12 @@
     "start": "node dist/index.js",
     "test:submissions": "vitest tests/Submissions/",
     "test:exams": "vitest tests/Exams/",
-    "test:classes": "vitest tests/Classes/"
+    "test:classes": "vitest tests/Classes/",
+    "test:dashboard": "vitest tests/Dashboard/",
+    "test:users": "vitest tests/Users/",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix"
   },
   "keywords": [],
   "author": "",
@@ -36,10 +41,12 @@
     "nodemailer": "^8.0.1",
     "rate-limit-redis": "^5.0.0",
     "resend": "^6.14.0",
+    "socket.io": "^4.8.3",
     "vitest": "^4.1.5",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
@@ -50,8 +57,10 @@
     "@types/mongoose": "^5.11.96",
     "@types/node": "^25.3.3",
     "@types/nodemailer": "^7.0.11",
+    "eslint": "^10.8.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.65.0"
   }
 }

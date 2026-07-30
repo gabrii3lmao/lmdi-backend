@@ -79,6 +79,7 @@ export class UserService {
         name: user.name,
         email: user.email,
         isVerified: user.isVerified,
+        avatarUrl: user.avatarUrl || undefined,
       },
     };
   }
@@ -177,7 +178,7 @@ export class UserService {
       throw new HttpException("Token do Google inválido", 401);
     }
 
-    const { email, name, sub: googleId } = payload;
+    const { email, name, picture } = payload;
 
     let user = await this._userRepository.findByEmail(email);
 
@@ -188,7 +189,11 @@ export class UserService {
         name: firstName,
         password: crypto.randomBytes(20).toString("hex"),
         isVerified: true,
-      } as any);
+        avatarUrl: picture,
+      });
+    } else if (picture && !user.avatarUrl) {
+      await this._userRepository.updateAvatar(user._id.toString(), picture);
+      user.avatarUrl = picture;
     }
 
     const { accessToken, refreshToken } = generateToken({
@@ -209,6 +214,7 @@ export class UserService {
         name: user.name,
         email: user.email,
         isVerified: true,
+        avatarUrl: user.avatarUrl || undefined,
       },
     };
   }
@@ -222,7 +228,12 @@ export class UserService {
       id: user._id,
       name: user.name,
       email: user.email,
+      avatarUrl: user.avatarUrl || undefined,
     };
+  }
+
+  async updateAvatar(userId: string, avatarUrl: string) {
+    return await this._userRepository.updateAvatar(userId, avatarUrl);
   }
 
   async deleteUser(userId: string) {

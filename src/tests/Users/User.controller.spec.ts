@@ -111,7 +111,7 @@ describe("UserController", () => {
 
   describe("logout", () => {
     it("deve limpar cookie e retornar mensagem", async () => {
-      await controller.logout(req as Request, res as Response, next as NextFunction);
+      await controller.logout(req as Request, res as Response);
 
       expect(res.clearCookie).toHaveBeenCalledWith("refreshToken", {
         httpOnly: true,
@@ -244,7 +244,6 @@ describe("UserController", () => {
       await controller.refreshToken(
         req as Request,
         res as Response,
-        next as NextFunction,
       );
 
       expect(mockService.refreshAccessToken).toHaveBeenCalledWith("rt-123");
@@ -258,7 +257,6 @@ describe("UserController", () => {
       await controller.refreshToken(
         req as Request,
         res as Response,
-        next as NextFunction,
       );
 
       expect(res.status).toHaveBeenCalledWith(401);
@@ -276,7 +274,6 @@ describe("UserController", () => {
       await controller.refreshToken(
         req as Request,
         res as Response,
-        next as NextFunction,
       );
 
       expect(res.clearCookie).toHaveBeenCalledWith("refreshToken", expect.any(Object));

@@ -67,6 +67,14 @@ export class UserRepository {
     });
   }
 
+  async updateAvatar(userId: string, avatarUrl: string) {
+    return await User.findByIdAndUpdate(
+      userId,
+      { avatarUrl },
+      { returnDocument: "after" },
+    );
+  }
+
   async setVerificationToken(
     email: string,
     token: string,

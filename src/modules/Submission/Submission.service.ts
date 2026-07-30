@@ -4,6 +4,7 @@ import { submissionQueue } from "./Submission.queue.js";
 import { HttpException } from "../../config/errorHandler.js";
 import type { ISubmission } from "./Submission.model.js";
 import type { PaginatedResponse } from "../common/dto/pagination.dto.js";
+import { deleteImage, extractPublicId } from "../../config/multer.js";
 import ExcelJS from "exceljs";
 
 export class SubmissionService {
@@ -228,6 +229,15 @@ export class SubmissionService {
 
     if (submission.userId.toString() !== teacherId) {
       throw new HttpException("Não autorizado", 403);
+    }
+
+    if (submission.imageUrl) {
+      const publicId = extractPublicId(submission.imageUrl);
+      if (publicId) {
+        deleteImage(publicId).catch((err) =>
+          console.error("[Cloudinary] Erro ao deletar imagem da submissão:", err),
+        );
+      }
     }
 
     await this._submissionRepo.delete(submissionId);

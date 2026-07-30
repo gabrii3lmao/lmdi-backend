@@ -5,7 +5,7 @@ function errorMiddleware(
   error: unknown,
   req: Request,
   res: Response,
-  next: NextFunction,
+  _next: NextFunction,
 ) {
   if (error instanceof HttpException) {
     return res.status(error.statusCode).json({ message: error.message });

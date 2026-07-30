@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ClassService } from "../../modules/Classes/Class.service.js";
 import type { ClassRepository } from "../../modules/Classes/Class.repository.js";
 import type { SubmissionRepository } from "../../modules/Submission/Submission.repository.js";
-import { HttpException } from "../../config/errorHandler.js";
 
 describe("ClassService", () => {
   let classRepoMock: Partial<ClassRepository>;

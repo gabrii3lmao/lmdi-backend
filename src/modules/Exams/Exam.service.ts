@@ -6,6 +6,7 @@ import { SubmissionRepository } from "../Submission/Submission.repository.js";
 import { HttpException } from "../../config/errorHandler.js";
 import { SubmissionService } from "../Submission/Submission.service.js";
 import { gradeExam } from "../Submission/Grade.service.js";
+import { deleteImage, extractPublicId } from "../../config/multer.js";
 import type { PaginatedResponse } from "../common/dto/pagination.dto.js";
 
 export class ExamService {
@@ -139,6 +140,21 @@ export class ExamService {
     if (!exam) {
       throw new HttpException("Gabarito não encontrado", 404);
     }
+
+    const submissions = await this._submissionRepository.findByExamId(examId);
+
+    await Promise.all(
+      submissions.map((sub) => {
+        if (sub.imageUrl) {
+          const publicId = extractPublicId(sub.imageUrl);
+          if (publicId) {
+            return deleteImage(publicId).catch((err) =>
+              console.error("[Cloudinary] Erro ao deletar imagem:", err),
+            );
+          }
+        }
+      }),
+    );
 
     await this._submissionRepository.deleteManyByExamId(examId);
   }

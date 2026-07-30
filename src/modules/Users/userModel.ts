@@ -12,6 +12,7 @@ export interface IUser extends Document {
   isVerified: boolean;
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
+  avatarUrl?: string;
   isValidPassword(password: string): Promise<boolean>;
 }
 
@@ -47,28 +48,23 @@ const userSchema = new mongoose.Schema<IUser>(
     isVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String },
     emailVerificationExpires: { type: Date },
+    avatarUrl: { type: String, required: false },
   },
   { timestamps: true },
 );
 
-userSchema.pre("save", async function (next) {
-  try {
-    // vê se a senha foi modificada
-    if (!this.isModified("password") || !this.password) return;
+userSchema.pre("save", async function () {
+  if (!this.isModified("password") || !this.password) return;
 
-    // gera um salt e faz um hash sobre a senha
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password as string, salt);
-  } catch (error: any) {
-    throw error;
-  }
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password as string, salt);
 });
 
 userSchema.methods.isValidPassword = async function (password: string) {
   try {
     return await bcrypt.compare(password, this.password);
   } catch (error) {
-    throw new Error("Password comparison failed");
+    throw new Error("Password comparison failed", { cause: error });
   }
 };
 
