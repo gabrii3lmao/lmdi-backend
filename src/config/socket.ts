@@ -7,7 +7,7 @@ let io: Server | null = null;
 export function setupSocket(server: HttpServer) {
   io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localhost:3000",
+      origin: [process.env.FRONTEND_URL, "http://localhost:5173"].filter(Boolean) as string[],
       credentials: true,
     },
   });
