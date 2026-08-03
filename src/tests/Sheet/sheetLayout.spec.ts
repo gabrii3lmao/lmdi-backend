@@ -24,8 +24,8 @@ describe("sheetLayout", () => {
     expect(layout.columnsCount).toBe(2);
   });
 
-  it("cabe 12 linhas por coluna na grade A5", () => {
-    expect(computeQuestionsPerColumn()).toBe(12);
+  it("cabe 11 linhas por coluna na grade A5", () => {
+    expect(computeQuestionsPerColumn()).toBe(11);
   });
 
   it("calcula a largura da coluna", () => {
@@ -36,7 +36,7 @@ describe("sheetLayout", () => {
 
   it("pagina provas curtas em 1 página", () => {
     expect(makeLayout(10).pagesCount).toBe(1);
-    expect(makeLayout(24).pagesCount).toBe(1);
+    expect(makeLayout(22).pagesCount).toBe(1);
   });
 
   it("pagina provas maiores em 2 páginas", () => {
@@ -49,14 +49,14 @@ describe("sheetLayout", () => {
 
     const q1 = layout.questions.find((q) => q.questionNumber === 1)!;
     const q2 = layout.questions.find((q) => q.questionNumber === 2)!;
-    const q13 = layout.questions.find((q) => q.questionNumber === 13)!;
+    const q12 = layout.questions.find((q) => q.questionNumber === 12)!;
 
     expect(q1.columnIndex).toBe(0);
     expect(q1.rowIndex).toBe(0);
     expect(q2.columnIndex).toBe(0);
     expect(q2.rowIndex).toBe(1);
-    expect(q13.columnIndex).toBe(1);
-    expect(q13.rowIndex).toBe(0);
+    expect(q12.columnIndex).toBe(1);
+    expect(q12.rowIndex).toBe(0);
   });
 
   it("suporta 4 alternativas (A-D)", () => {

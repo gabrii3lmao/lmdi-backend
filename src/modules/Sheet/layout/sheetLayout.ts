@@ -27,7 +27,6 @@ export interface SheetMetrics {
   headerHeight: number;
   footerHeight: number;
 }
-
 export const SHEET_METRICS: SheetMetrics = {
   pageWidth: A5_POINTS.width,
   pageHeight: A5_POINTS.height,
@@ -36,7 +35,7 @@ export const SHEET_METRICS: SheetMetrics = {
   marginLeft: 28,
   marginRight: 28,
   marginTop: 32,
-  marginBottom: 30,
+  marginBottom: 40, // Aumentado para dar mais espaço ao rodapé
 
   // Espaçamento entre colunas
   columnGap: 20,
@@ -50,8 +49,8 @@ export const SHEET_METRICS: SheetMetrics = {
   questionNumberWidth: 24,
 
   // Cabeçalho / Rodapé
-  headerHeight: 96,
-  footerHeight: 28,
+  headerHeight: 125, // Aumentado para comportar os novos campos distribuídos
+  footerHeight: 45, // Aumentado para um rodapé mais proeminente
 };
 
 export function computeColumnWidth(
@@ -78,7 +77,6 @@ export function computeQuestionsPerColumn(
 
   return Math.max(1, Math.floor(usableHeight / metrics.rowHeight));
 }
-
 export function buildSheetLayout(options: {
   title: string;
   className: string;
@@ -90,28 +88,43 @@ export function buildSheetLayout(options: {
   const { title, className, questionsCount, choicesCount, date, code } =
     options;
 
-  const questionsPerColumn = computeQuestionsPerColumn();
+  // Calculamos a capacidade MÁXIMA física da folha
+  const maxQuestionsPerColumn = computeQuestionsPerColumn();
   const columnsCount = 2;
-  const questionsPerPage = questionsPerColumn * columnsCount;
-  const pagesCount = Math.max(1, Math.ceil(questionsCount / questionsPerPage));
+  const maxQuestionsPerPage = maxQuestionsPerColumn * columnsCount;
+  const pagesCount = Math.max(
+    1,
+    Math.ceil(questionsCount / maxQuestionsPerPage),
+  );
 
   const questions: SheetLayout["questions"] = [];
 
-  for (let i = 0; i < questionsCount; i++) {
-    const pageIndex = Math.floor(i / questionsPerPage);
+  for (let p = 0; p < pagesCount; p++) {
+    // Descobre quantas questões vão entrar especificamente nesta página
+    const firstQuestionIndex = p * maxQuestionsPerPage;
+    const questionsOnThisPage = Math.min(
+      maxQuestionsPerPage,
+      questionsCount - firstQuestionIndex,
+    );
 
-    const indexInsidePage = i % questionsPerPage;
+    // Distribui de forma equilibrada (responsiva) nas colunas desta página
+    const activeQuestionsPerColumn = Math.ceil(
+      questionsOnThisPage / columnsCount,
+    );
 
-    const columnIndex = Math.floor(indexInsidePage / questionsPerColumn);
+    for (let i = 0; i < questionsOnThisPage; i++) {
+      const globalIndex = firstQuestionIndex + i;
 
-    const rowIndex = indexInsidePage % questionsPerColumn;
+      const columnIndex = Math.floor(i / activeQuestionsPerColumn);
+      const rowIndex = i % activeQuestionsPerColumn;
 
-    questions.push({
-      questionNumber: i + 1,
-      pageIndex,
-      columnIndex,
-      rowIndex,
-    });
+      questions.push({
+        questionNumber: globalIndex + 1,
+        pageIndex: p,
+        columnIndex,
+        rowIndex,
+      });
+    }
   }
 
   return {
@@ -126,7 +139,7 @@ export function buildSheetLayout(options: {
     choicesCount,
 
     columnsCount,
-    questionsPerColumn,
+    questionsPerColumn: maxQuestionsPerColumn,
     pagesCount,
 
     questions,

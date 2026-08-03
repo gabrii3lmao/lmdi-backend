@@ -38,6 +38,7 @@ function drawHeader(
   doc: PDFKit.PDFDocument,
   layout: SheetLayout,
   metrics: SheetMetrics,
+  logo: Buffer | null,
 ): void {
   const { metadata } = layout;
   const m = metrics;
@@ -47,51 +48,84 @@ function drawHeader(
 
   drawReferenceBar(doc, m, 0);
 
+  let currentY = top + 5;
+
+  // Título
   doc
     .font("Helvetica-Bold")
-    .fontSize(14)
+    .fontSize(16)
     .fillColor("#111827")
-    .text(metadata.title, left, top, {
+    .text(metadata.title, left, currentY, {
       width: contentWidth,
       align: "center",
       lineBreak: false,
     });
 
+  currentY += 28;
+
+  doc.font("Helvetica").fontSize(10).fillColor("#111827");
+
+  // Linha 1: Nome do Aluno
+  doc.text("Nome:", left, currentY);
+  const nomeLabelWidth = doc.widthOfString("Nome: ");
+  doc
+    .moveTo(left + nomeLabelWidth + 5, currentY + 9)
+    .lineTo(left + contentWidth, currentY + 9)
+    .lineWidth(0.5)
+    .strokeColor("#9ca3af")
+    .stroke();
+
+  currentY += 22;
+
+  // Linha 2: Professor e Turma
+  doc.text("Professor:", left, currentY);
+  const profLabelWidth = doc.widthOfString("Professor: ");
+  const profLineEnd = left + contentWidth * 0.6;
+  doc
+    .moveTo(left + profLabelWidth + 5, currentY + 9)
+    .lineTo(profLineEnd - 10, currentY + 9)
+    .stroke();
+
+  let turmaText = "Turma: ";
   if (metadata.className) {
-    doc
-      .font("Helvetica")
-      .fontSize(9)
-      .fillColor("#4b5563")
-      .text(`Turma: ${metadata.className}`, left, top + 18, {
-        width: contentWidth,
-        align: "center",
-        lineBreak: false,
-      });
+    turmaText += metadata.className;
   }
+  doc.text(turmaText, profLineEnd, currentY);
+  const turmaLabelWidth = doc.widthOfString(turmaText);
+  doc
+    .moveTo(profLineEnd + turmaLabelWidth + 5, currentY + 9)
+    .lineTo(left + contentWidth, currentY + 9)
+    .stroke();
+
+  currentY += 22;
+
+  // Linha 3: Nº e Data (Data alinhada à direita)
+  doc.text("Nº:", left, currentY);
+  const numLabelWidth = doc.widthOfString("Nº: ");
+
+  const dataText = "Data: _____/_____/______";
+  const dataTextWidth = doc.widthOfString(dataText);
+
+  // Ponto exato onde a data deve começar para terminar grudada na margem direita
+  const dataStartX = left + contentWidth - dataTextWidth;
 
   doc
-    .font("Helvetica")
-    .fontSize(9)
-    .fillColor("#111827")
-    .text(`Nome: ${"_".repeat(34)}`, left, top + 36, {
-      width: contentWidth,
-      align: "center",
-      lineBreak: false,
-    });
+    .moveTo(left + numLabelWidth + 5, currentY + 9)
+    .lineTo(dataStartX - 15, currentY + 9) // A linha do Nº vai até 15px antes da Data
+    .stroke();
 
-  doc.text(`Nº: ${"_".repeat(10)}    Data: ${metadata.date}`, left, top + 54, {
-    width: contentWidth,
-    align: "center",
-    lineBreak: false,
-  });
+  doc.text(dataText, dataStartX, currentY);
 
+  currentY += 20;
+
+  // Instruções de preenchimento
   doc
     .fontSize(7)
     .fillColor("#6b7280")
     .text(
       "Preencha completamente a bolha da alternativa escolhida, usando caneta preta. Não rasure.",
       left,
-      top + 72,
+      currentY,
       {
         width: contentWidth,
         align: "center",
@@ -99,12 +133,12 @@ function drawHeader(
       },
     );
 
-  // Separador
-  const separatorY = m.marginTop + m.headerHeight - 6;
+  // Linha separadora
+  const separatorY = m.marginTop + m.headerHeight - 4;
   doc
     .moveTo(m.marginLeft, separatorY)
     .lineTo(m.pageWidth - m.marginRight, separatorY)
-    .lineWidth(0.8)
+    .lineWidth(1.2)
     .strokeColor("#9ca3af")
     .stroke();
 }
@@ -145,7 +179,7 @@ function drawColumnHeaders(
       doc
         .font("Helvetica-Bold")
         .fontSize(7)
-        .fillColor("#9ca3af")
+        .fillColor("#0e141e")
         .text(letter, centerX - 2, headerY, {
           lineBreak: false,
         });
@@ -182,17 +216,6 @@ function drawRow(
       .lineWidth(1.4)
       .strokeColor("#111827")
       .stroke();
-
-    const letter = ALTERNATIVES[k];
-    if (letter) {
-      doc
-        .font("Helvetica")
-        .fontSize(7)
-        .fillColor("#111827")
-        .text(letter, centerX - 2.5, centerY - 3.5, {
-          lineBreak: false,
-        });
-    }
   }
 }
 
@@ -205,11 +228,23 @@ function drawGuideLines(
   const m = metrics;
   const gridTop = m.marginTop + m.headerHeight;
 
+  // Encontra quantas linhas de questões REALMENTE existem nesta página
+  const pageQuestions = layout.questions.filter(
+    (q) => q.pageIndex === pageIndex,
+  );
+  if (pageQuestions.length === 0) return;
+
+  const maxRowsThisPage = pageQuestions.reduce(
+    (max, q) => Math.max(max, q.rowIndex + 1),
+    0,
+  );
+
   for (let c = 0; c < layout.columnsCount; c++) {
     const x = columnX(c, m);
     const columnWidth = computeColumnWidth(m);
 
-    for (let r = 5; r <= layout.questionsPerColumn; r += 5) {
+    // Desenha as linhas-guia APENAS até o máximo de questões presentes
+    for (let r = 5; r <= maxRowsThisPage; r += 5) {
       const y = gridTop + COLUMN_HEADER_OFFSET + r * m.rowHeight;
 
       doc
@@ -233,35 +268,41 @@ function drawFooter(
 
   drawReferenceBar(doc, m, m.pageHeight - 6);
 
-  const footerY = m.pageHeight - m.marginBottom - 8;
+  // Sobe um pouco o conteúdo do rodapé para aproveitar o aumento da margem inferior
+  const footerY = m.pageHeight - m.marginBottom - 10;
 
   doc
     .font("Helvetica")
-    .fontSize(7)
+    .fontSize(8) // Aumentado de 7 para 8
     .fillColor("#6b7280")
-    .text(`Página ${pageIndex + 1} de ${layout.pagesCount}`, m.marginLeft, footerY, {
-      lineBreak: false,
-    });
+    .text(
+      `Página ${pageIndex + 1} de ${layout.pagesCount}`,
+      m.marginLeft,
+      footerY,
+      {
+        lineBreak: false,
+      },
+    );
 
-  // Logo + wordmark alinhados à direita
+  // Logo + wordmark alinhados à direita (proporções aumentadas)
   const wordmark = "LetMeDoIt";
-  const logoSize = 14;
-  doc.font("Helvetica-Bold").fontSize(9);
+  const logoSize = 28; // Aumentado de 24 para 28
+
+  doc.font("Helvetica-Bold").fontSize(10); // Fonte da marca maior
   const wordmarkWidth = doc.widthOfString(wordmark);
-  const totalWidth = wordmarkWidth + (logo ? logoSize + 4 : 0);
+  const totalWidth = wordmarkWidth + (logo ? logoSize + 6 : 0);
   let x = m.pageWidth - m.marginRight - totalWidth;
 
   if (logo) {
-    doc.image(logo, x, footerY - 2, {
+    // Offset no eixo Y corrigido para manter a logo maior alinhada com o texto
+    doc.image(logo, x, footerY - 8, {
       width: logoSize,
       height: logoSize * (220 / 225),
     });
-    x += logoSize + 4;
+    x += logoSize + 6;
   }
 
-  doc
-    .fillColor(BRAND_GREEN)
-    .text(wordmark, x, footerY, { lineBreak: false });
+  doc.fillColor(BRAND_GREEN).text(wordmark, x, footerY, { lineBreak: false });
 }
 
 export function renderSheetPdf(layout: SheetLayout): Promise<Buffer> {
@@ -285,12 +326,10 @@ export function renderSheetPdf(layout: SheetLayout): Promise<Buffer> {
       for (let p = 0; p < layout.pagesCount; p++) {
         doc.addPage({ size: [m.pageWidth, m.pageHeight], margin: 0 });
 
-        drawHeader(doc, layout, m);
+        drawHeader(doc, layout, m, logo);
         drawColumnHeaders(doc, layout, m);
 
-        const pageQuestions = layout.questions.filter(
-          (q) => q.pageIndex === p,
-        );
+        const pageQuestions = layout.questions.filter((q) => q.pageIndex === p);
 
         for (const q of pageQuestions) {
           const x = columnX(q.columnIndex, m);
