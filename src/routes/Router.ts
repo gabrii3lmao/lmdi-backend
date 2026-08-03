@@ -5,6 +5,7 @@ import examRouter from "../modules/Exams/Exam.routes.js";
 import submissionRouter from "../modules/Submission/Submission.routes.js";
 import classRouter from "../modules/Classes/Class.routes.js";
 import dashboardRouter from "../modules/Dashboard/Dashboard.routes.js";
+import sheetRouter from "../modules/Sheet/sheet.routes.js";
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.use("/exams", examRouter);
 router.use("/submissions", submissionRouter);
 router.use("/classes", classRouter);
 router.use("/dashboard", dashboardRouter);
+router.use("/exams", sheetRouter);
 
 export default router;
