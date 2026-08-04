@@ -4,7 +4,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install -g npm@10.9.8
+RUN npm install -g npm@10.9.8 && npm ci --ignore-scripts
 
 COPY tsconfig.json ./
 COPY src/ ./src/
