@@ -60,4 +60,37 @@ export class SheetController {
   ) => {
     await this.download(req, res, next, "docx");
   };
+
+  downloadImage = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const teacherId = req.user?.id;
+
+      if (!teacherId) {
+        throw new HttpException("Não autenticado", 401);
+      }
+
+      const { examId } = req.params;
+      const date =
+        typeof req.query.date === "string" ? req.query.date : undefined;
+
+      const buffer = await this._sheetService.generateImage(
+        examId as string,
+        teacherId,
+        { date },
+      );
+
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="folha-de-respostas-${examId}.png"`,
+      );
+      res.send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  };
 }

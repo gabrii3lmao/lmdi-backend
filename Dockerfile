@@ -4,7 +4,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install -g npm@10.9.8 && npm ci --ignore-scripts
+RUN npm install -g npm@10.9.8
 
 COPY tsconfig.json ./
 COPY src/ ./src/
@@ -16,6 +16,8 @@ FROM node:22-alpine AS production
 WORKDIR /app
 
 ENV NODE_ENV=production
+
+RUN apk add --no-cache graphicsmagick imagemagick
 
 RUN addgroup -g 1001 appgroup && \
     adduser -u 1001 -G appgroup -s /bin/sh -D appuser

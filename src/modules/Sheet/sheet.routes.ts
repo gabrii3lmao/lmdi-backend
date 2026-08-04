@@ -17,5 +17,6 @@ sheetRouter.use(authMiddleware);
 
 sheetRouter.get("/:examId/sheet/pdf", sheetController.downloadPdf);
 sheetRouter.get("/:examId/sheet/docx", sheetController.downloadDocx);
+sheetRouter.get("/:examId/sheet/image", sheetController.downloadImage);
 
 export default sheetRouter;
