@@ -4,7 +4,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install -g npm@10.9.8 && npm ci --ignore-scripts
+RUN npm ci --ignore-scripts
 
 COPY tsconfig.json ./
 COPY src/ ./src/
@@ -23,8 +23,7 @@ RUN addgroup -g 1001 appgroup && \
     adduser -u 1001 -G appgroup -s /bin/sh -D appuser
 
 COPY package*.json ./
-RUN npm install -g npm@10.9.8 && \
-    npm ci --ignore-scripts --omit=dev && \
+RUN npm ci --ignore-scripts --omit=dev && \
     npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
