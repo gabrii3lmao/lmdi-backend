@@ -5,12 +5,12 @@
 npm run dev         # tsx watch src/index.ts
 npm run build       # tsc (also copies src/assets -> dist/)
 npm start           # node dist/index.js
-npm test            # vitest (all .spec.ts under src/tests/)
-npm run test:submissions  # vitest tests/Submissions/
-npm run test:exams        # vitest tests/Exams/
-npm run test:classes      # vitest tests/Classes/
-npm run test:dashboard    # vitest tests/Dashboard/
-npm run test:users        # vitest tests/Users/
+npm test            # vitest (all .spec.ts under src/tests/), config in ./vitest.config.ts
+npm run test:submissions  # vitest src/tests/Submissions/
+npm run test:exams        # vitest src/tests/Exams/
+npm run test:classes      # vitest src/tests/Classes/
+npm run test:dashboard    # vitest src/tests/Dashboard/
+npm run test:users        # vitest src/tests/Users/
 npm run typecheck         # tsc --noEmit
 npm run lint              # eslint src/
 npm run lint:fix          # eslint src/ --fix
@@ -25,16 +25,14 @@ import authMiddleware from "../../middlewares/authMiddleware.js";
 ```
 
 ## Architecture
-- **Entrypoint:** `src/index.ts` — Express app on `PORT` (default 3000). Routes are mounted under `/api` via `src/routes/Router.ts`.
+- **Entrypoint:** `src/index.ts` — Express app on `PORT` (default 3000). Routes are mounted under `/api` via `src/routes/Router.ts`. Imports `"reflect-metadata"` first.
 - **Modules under `src/modules/` each with:** `[Name].routes.ts`, `.controller.ts`, `.service.ts`, `.repository.ts`, `.model.ts`, `dto/`.
-- **Wiring happens in routes files** — no DI container. Pattern:
-  ```ts
-  const repo = new XRepository();
-  const service = new XService(repo, ...);
-  const controller = new XController(service, ...);
-  router.use("/path", controller.method);
-  ```
-- **Dependencies cross modules** — e.g., `Exam.routes.ts` imports `ClassRepository`, `SubmissionRepository`, `SubmissionService`.
+- **DI via TSyringe** (`tsyringe` + `reflect-metadata`):
+  - Container lives in `src/config/container.ts` (registers value tokens from `src/config/di.tokens.ts`, e.g. `SUBMISSION_QUEUE`, `OAUTH2_CLIENT`).
+  - Repositories and services use `@singleton()`; controllers use `@injectable()`. Every constructor param is annotated with explicit `@inject(...)` — we intentionally **do not** rely on `emitDecoratorMetadata` because the dev runner (`tsx`/esbuild) and `vitest` don't support it.
+  - Routes resolve controllers from the container, e.g. `const userController = container.resolve(UserController);` — no manual `new` wiring in routes.
+- **Dependencies cross modules** — e.g., `ExamService` injects `ClassRepository`, `SubmissionRepository`, `SubmissionService`.
+- External clients (BullMQ queue, Google `OAuth2Client`) are registered as value tokens in `container.ts` and injected into services. Redis connections, Resend, and the queue worker keep module-level singletons.
 
 ## Key Middleware (all in `src/middlewares/`)
 - `authMiddleware` — reads JWT from `req.cookies.token` or `Authorization: Bearer <token>`. Sets `req.user.id`.

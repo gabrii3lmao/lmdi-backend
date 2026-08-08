@@ -1,13 +1,10 @@
 import express from "express";
 import { UserController } from "./User.controller.js";
-import { UserService } from "./User.service.js";
-import { UserRepository } from "./User.repository.js";
+import { container } from "../../config/container.js";
 import authMiddleware from "../../middlewares/authMiddleware.js";
 const authRouter = express.Router();
 
-const userRepository = new UserRepository();
-const userService = new UserService(userRepository);
-const userController = new UserController(userService, userRepository);
+const userController = container.resolve(UserController);
 
 authRouter.post("/signup", userController.register);
 authRouter.post("/signin", userController.login);

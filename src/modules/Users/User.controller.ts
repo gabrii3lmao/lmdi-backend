@@ -1,13 +1,16 @@
 import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
-import type { UserService } from "./User.service.js";
+import { UserService } from "./User.service.js";
 import { userValidationSchema, loginValidationSchema } from "./dto/User.dto.js";
 import { UserRepository } from "./User.repository.js";
 import { EmailService } from "./Email.service.js";
+import { inject, injectable } from "tsyringe";
 
+@injectable()
 export class UserController {
   constructor(
-    private readonly _userService: UserService,
+    @inject(UserService) private readonly _userService: UserService,
+    @inject(UserRepository)
     private readonly _userRepository: UserRepository,
   ) {}
 

@@ -3,24 +3,13 @@ import authMiddleware from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validationMiddleware.js";
 
 import { ExamController } from "./Exam.controller.js";
-import { ExamService } from "./Exam.service.js";
-import { ExamRepository } from "./Exam.repository.js";
-import { ClassRepository } from "../Classes/Class.repository.js";
-import { SubmissionRepository } from "../Submission/Submission.repository.js";
-import { SubmissionService } from "../Submission/Submission.service.js";
 import { examValidationSchema } from "./dto/create-exam.js";
 import { paginationQuerySchema } from "../common/dto/pagination.dto.js";
+import { container } from "../../config/container.js";
 
 const examRouter = Router();
 
-const classRepo = new ClassRepository();
-const examRepo = new ExamRepository();
-const submissionRepo = new SubmissionRepository();
-const submissionService = new SubmissionService(examRepo, submissionRepo);
-
-
-const examService = new ExamService(examRepo, classRepo, submissionRepo, submissionService);
-const examController = new ExamController(examService);
+const examController = container.resolve(ExamController);
 
 examRouter.use(authMiddleware);
 

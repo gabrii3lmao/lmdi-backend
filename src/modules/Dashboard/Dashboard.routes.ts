@@ -1,22 +1,11 @@
 import { Router } from "express";
 import authMiddleware from "../../middlewares/authMiddleware.js";
 import { DashboardController } from "./Dashboard.controller.js";
-import { DashboardService } from "./Dashboard.service.js";
-import { ClassRepository } from "../Classes/Class.repository.js";
-import { ExamRepository } from "../Exams/Exam.repository.js";
-import { SubmissionRepository } from "../Submission/Submission.repository.js";
+import { container } from "../../config/container.js";
 
 const dashboardRouter = Router();
 
-const classRepo = new ClassRepository();
-const examRepo = new ExamRepository();
-const submissionRepo = new SubmissionRepository();
-const dashboardService = new DashboardService(
-  classRepo,
-  examRepo,
-  submissionRepo,
-);
-const dashboardController = new DashboardController(dashboardService);
+const dashboardController = container.resolve(DashboardController);
 
 dashboardRouter.get("/", authMiddleware, dashboardController.getDashboard);
 

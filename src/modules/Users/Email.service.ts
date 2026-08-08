@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import "dotenv/config";
+import { injectable } from "tsyringe";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
@@ -84,6 +85,7 @@ function fallbackLink(href: string) {
 </table>`;
 }
 
+@injectable()
 export class EmailService {
   async sendVerificationEmail(to: string, token: string) {
     const link = `${frontendUrl}/verify-email/${token}`;

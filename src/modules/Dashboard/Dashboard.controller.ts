@@ -1,13 +1,18 @@
 import type { Request, Response, NextFunction } from "express";
-import type { DashboardService } from "./Dashboard.service.js";
+import { DashboardService } from "./Dashboard.service.js";
 import { HttpException } from "../../config/errorHandler.js";
+import { inject, injectable } from "tsyringe";
 
 interface AuthRequest extends Request {
   user?: { id: string };
 }
 
+@injectable()
 export class DashboardController {
-  constructor(private readonly _dashboardService: DashboardService) {}
+  constructor(
+    @inject(DashboardService)
+    private readonly _dashboardService: DashboardService,
+  ) {}
 
   getDashboard = async (
     req: AuthRequest,

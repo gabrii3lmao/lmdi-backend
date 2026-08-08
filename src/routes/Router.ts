@@ -6,6 +6,7 @@ import submissionRouter from "../modules/Submission/Submission.routes.js";
 import classRouter from "../modules/Classes/Class.routes.js";
 import dashboardRouter from "../modules/Dashboard/Dashboard.routes.js";
 import sheetRouter from "../modules/Sheet/sheet.routes.js";
+import paymentRouter from "../modules/Payment/Payment.routes.js";
 
 const router = express.Router();
 
@@ -20,5 +21,6 @@ router.use("/submissions", submissionRouter);
 router.use("/classes", classRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/exams", sheetRouter);
+router.use("/payments", paymentRouter);
 
 export default router;

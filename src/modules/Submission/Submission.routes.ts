@@ -2,9 +2,6 @@ import { Router } from "express";
 import authMiddleware from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validationMiddleware.js";
 import { SubmissionController } from "./Submission.controller.js";
-import { SubmissionService } from "./Submission.service.js";
-import { SubmissionRepository } from "./Submission.repository.js";
-import { ExamRepository } from "../Exams/Exam.repository.js";
 import {
   createSubmissionSchema,
   submissionIdParamsSchema,
@@ -15,12 +12,10 @@ import {
   deleteSubmissionParamsSchema,
 } from "./dto/submission.dto.js";
 import { paginationQuerySchema } from "../common/dto/pagination.dto.js";
+import { container } from "../../config/container.js";
 
 const submissionRouter = Router();
-const examRepo = new ExamRepository();
-const submissionRepo = new SubmissionRepository();
-const submissionService = new SubmissionService(examRepo, submissionRepo);
-const submissionController = new SubmissionController(submissionService);
+const submissionController = container.resolve(SubmissionController);
 
 submissionRouter.use(authMiddleware);
 

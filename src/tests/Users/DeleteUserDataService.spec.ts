@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { DeleteUserDataService } from "../../modules/Users/DeleteUserDataService.js";
+import { DeleteUserDataService } from "../../modules/Users/DeleteUserData.service.js";
 import type { UserRepository } from "../../modules/Users/User.repository.js";
 import type { ClassRepository } from "../../modules/Classes/Class.repository.js";
 import type { SubmissionRepository } from "../../modules/Submission/Submission.repository.js";

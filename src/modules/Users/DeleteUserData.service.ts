@@ -2,13 +2,16 @@ import { UserRepository } from "./User.repository.js";
 import { ClassRepository } from "../Classes/Class.repository.js";
 import { SubmissionRepository } from "../Submission/Submission.repository.js";
 import { ExamRepository } from "../Exams/Exam.repository.js";
+import { inject, singleton } from "tsyringe";
 
+@singleton()
 export class DeleteUserDataService {
   constructor(
-    private readonly _userRepository: UserRepository,
-    private readonly _classRepository: ClassRepository,
+    @inject(UserRepository) private readonly _userRepository: UserRepository,
+    @inject(ClassRepository) private readonly _classRepository: ClassRepository,
+    @inject(SubmissionRepository)
     private readonly _submissionRepository: SubmissionRepository,
-    private readonly _examRepository: ExamRepository,
+    @inject(ExamRepository) private readonly _examRepository: ExamRepository,
   ) {}
 
   execute = async (userId: string) => {

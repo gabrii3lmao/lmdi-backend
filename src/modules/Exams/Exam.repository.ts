@@ -1,5 +1,7 @@
 import Exam, { type IExam } from "./Exam.model.js";
+import { singleton } from "tsyringe";
 
+@singleton()
 export class ExamRepository {
   async create(examData: Partial<IExam>): Promise<IExam> {
     return await Exam.create(examData);

@@ -8,12 +8,18 @@ import { SubmissionService } from "../Submission/Submission.service.js";
 import { gradeExam } from "../Submission/Grade.service.js";
 import { deleteImage, extractPublicId } from "../../config/multer.js";
 import type { PaginatedResponse } from "../common/dto/pagination.dto.js";
+import { inject, singleton } from "tsyringe";
 
+@singleton()
 export class ExamService {
   constructor(
+    @inject(ExamRepository)
     private readonly _examRepository: ExamRepository,
+    @inject(ClassRepository)
     private readonly _classRepository: ClassRepository,
+    @inject(SubmissionRepository)
     private readonly _submissionRepository: SubmissionRepository,
+    @inject(SubmissionService)
     private readonly _submissionService: SubmissionService,
   ) {}
 

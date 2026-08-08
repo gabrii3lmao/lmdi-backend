@@ -34,6 +34,7 @@
 
     // Recommended Options
     "strict": true,
+    "experimentalDecorators": true,
     "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
@@ -41,5 +42,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     "moduleResolution": "nodenext"
-  }
+  },
+  "include": ["src"]
 }

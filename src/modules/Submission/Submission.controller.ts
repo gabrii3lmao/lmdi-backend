@@ -1,15 +1,20 @@
 import type { Request, Response, NextFunction } from "express";
-import type { SubmissionService } from "./Submission.service.js";
+import { SubmissionService } from "./Submission.service.js";
 import { HttpException } from "../../config/errorHandler.js";
 import { generateUploadSignature } from "../../config/multer.js";
 import type { CreateSubmissionDTO } from "./dto/submission.dto.js";
+import { inject, injectable } from "tsyringe";
 
 interface AuthRequest extends Request {
   user?: { id: string };
 }
 
+@injectable()
 export class SubmissionController {
-  constructor(private readonly _submissionService: SubmissionService) {}
+  constructor(
+    @inject(SubmissionService)
+    private readonly _submissionService: SubmissionService,
+  ) {}
 
   getUploadSignature = async (
     _req: Request,

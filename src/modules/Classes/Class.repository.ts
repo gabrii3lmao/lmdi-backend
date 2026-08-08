@@ -1,7 +1,9 @@
 import Class, { type IClass } from "./classModel.js";
 import Submission from "../Submission/Submission.model.js";
 import Exam from "../Exams/Exam.model.js";
+import { singleton } from "tsyringe";
 
+@singleton()
 export class ClassRepository {
   async create(classData: Partial<IClass>): Promise<IClass> {
     return await Class.create(classData);

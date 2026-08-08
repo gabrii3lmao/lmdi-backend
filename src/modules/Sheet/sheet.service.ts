@@ -5,12 +5,16 @@ import { buildSheetLayout } from "./layout/sheetLayout.js";
 import { renderSheetPdf } from "./generators/pdf.generator.js";
 import { renderSheetDocx } from "./generators/docx.generator.js";
 import { renderSheetImage } from "./generators/image.generator.js";
+import { inject, singleton } from "tsyringe";
 
 export type SheetFormat = "pdf" | "docx" | "image";
 
+@singleton()
 export class SheetService {
   constructor(
+    @inject(ExamRepository)
     private readonly _examRepository: ExamRepository,
+    @inject(ClassRepository)
     private readonly _classRepository: ClassRepository,
   ) {}
 

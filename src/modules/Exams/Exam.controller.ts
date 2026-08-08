@@ -1,10 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
-import type { ExamService } from "./Exam.service.js";
+import { ExamService } from "./Exam.service.js";
 import type { ExamValidationType } from "./dto/create-exam.js";
 import { HttpException } from "../../config/errorHandler.js";
+import { inject, injectable } from "tsyringe";
 
+@injectable()
 export class ExamController {
-  constructor(private readonly _examService: ExamService) {}
+  constructor(
+    @inject(ExamService) private readonly _examService: ExamService,
+  ) {}
 
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {

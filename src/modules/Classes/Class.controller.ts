@@ -2,13 +2,17 @@ import type { NextFunction, Request, Response } from "express";
 import { ClassService } from "./Class.service.js";
 import { type ClassValidationType } from "./dto/create-class.js";
 import { HttpException } from "../../config/errorHandler.js";
+import { inject, injectable } from "tsyringe";
 
 interface AuthRequest extends Request {
   user?: { id: string };
 }
 
+@injectable()
 export class ClassController {
-  constructor(private readonly _classService: ClassService) {}
+  constructor(
+    @inject(ClassService) private readonly _classService: ClassService,
+  ) {}
 
   createClass = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {

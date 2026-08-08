@@ -5,22 +5,19 @@ import crypto from "crypto";
 import { EmailService } from "./Email.service.js";
 import { HttpException } from "../../config/errorHandler.js";
 import { OAuth2Client } from "google-auth-library";
-import { DeleteUserDataService } from "./DeleteUserDataService.js";
+import { DeleteUserDataService } from "./DeleteUserData.service.js";
+import { inject, singleton } from "tsyringe";
+import { OAUTH2_CLIENT } from "../../config/di.tokens.js";
 
-
-const deleteUserDataService = new DeleteUserDataService(
-  new UserRepository(),
-  new (await import("../Classes/Class.repository.js")).ClassRepository(),
-  new (await import("../Submission/Submission.repository.js")).SubmissionRepository(),
-  new (await import("../Exams/Exam.repository.js")).ExamRepository(),
-);
-
-const emailService = new EmailService();
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-
+@singleton()
 export class UserService {
   constructor(
+    @inject(UserRepository)
     private readonly _userRepository: UserRepository,
+    @inject(EmailService) private readonly _emailService: EmailService,
+    @inject(DeleteUserDataService)
+    private readonly _deleteUserDataService: DeleteUserDataService,
+    @inject(OAUTH2_CLIENT) private readonly _googleClient: OAuth2Client,
   ) {}
 
   async register(userData: RegisterUserType) {
@@ -37,7 +34,7 @@ export class UserService {
 
     await this._userRepository.setVerificationToken(user.email, token, expires);
 
-    emailService.sendVerificationEmail(user.email, token).catch((err) => {
+    this._emailService.sendVerificationEmail(user.email, token).catch((err) => {
       console.error("[Email] Failed to send verification email:", err);
     });
 
@@ -99,7 +96,7 @@ export class UserService {
 
     await this._userRepository.setVerificationToken(email, token, expires);
 
-    emailService.sendVerificationEmail(user.email, token).catch((err) => {
+    this._emailService.sendVerificationEmail(user.email, token).catch((err) => {
       console.error("[Email] Failed to resend verification email:", err);
     });
   }
@@ -124,7 +121,7 @@ export class UserService {
 
     await this._userRepository.setPasswordResetToken(email, token, expires);
 
-    emailService.sendPasswordResetEmail(user.email, token).catch((err) => {
+    this._emailService.sendPasswordResetEmail(user.email, token).catch((err) => {
       console.error("[Email] Failed to send password reset email:", err);
     });
   }
@@ -167,7 +164,7 @@ export class UserService {
   }
 
   async googleLogin(idToken: string) {
-    const ticket = await googleClient.verifyIdToken({
+    const ticket = await this._googleClient.verifyIdToken({
       idToken,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
@@ -269,6 +266,6 @@ export class UserService {
       throw new HttpException("User not found", 404);
     }
 
-    await deleteUserDataService.execute(userId);
+    await this._deleteUserDataService.execute(userId);
   }
 }

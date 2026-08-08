@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import Submission, { type ISubmission } from "./Submission.model.js";
+import { singleton } from "tsyringe";
 
+@singleton()
 export class SubmissionRepository {
   async create(submissionData: Partial<ISubmission>): Promise<ISubmission> {
     return await Submission.create(submissionData);

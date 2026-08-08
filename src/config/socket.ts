@@ -4,10 +4,19 @@ import { verifyAccessToken } from "./jwtService.js";
 
 let io: Server | null = null;
 
+// Mesmas origens do CORS HTTP (FRONTEND_URLS/FRONTEND_URL + localhost).
+function allowedOrigins(): string[] {
+  const urls = (process.env.FRONTEND_URLS ?? process.env.FRONTEND_URL ?? "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
+  return [...urls, "http://localhost:5173"];
+}
+
 export function setupSocket(server: HttpServer) {
   io = new Server(server, {
     cors: {
-      origin: [process.env.FRONTEND_URL, "http://localhost:5173"].filter(Boolean) as string[],
+      origin: allowedOrigins(),
       credentials: true,
     },
   });

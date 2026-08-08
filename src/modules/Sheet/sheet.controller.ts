@@ -1,9 +1,13 @@
 import type { NextFunction, Request, Response } from "express";
-import type { SheetService } from "./sheet.service.js";
+import { SheetService } from "./sheet.service.js";
 import { HttpException } from "../../config/errorHandler.js";
+import { inject, injectable } from "tsyringe";
 
+@injectable()
 export class SheetController {
-  constructor(private readonly _sheetService: SheetService) {}
+  constructor(
+    @inject(SheetService) private readonly _sheetService: SheetService,
+  ) {}
 
   private download = async (
     req: Request,

@@ -1,10 +1,14 @@
-import type { ClassRepository } from "../Classes/Class.repository.js";
-import type { ExamRepository } from "../Exams/Exam.repository.js";
-import type { SubmissionRepository } from "../Submission/Submission.repository.js";
+import { ClassRepository } from "../Classes/Class.repository.js";
+import { ExamRepository } from "../Exams/Exam.repository.js";
+import { SubmissionRepository } from "../Submission/Submission.repository.js";
+import { inject, singleton } from "tsyringe";
+
+@singleton()
 export class DashboardService {
   constructor(
-    private readonly _classRepo: ClassRepository,
-    private readonly _examRepo: ExamRepository,
+    @inject(ClassRepository) private readonly _classRepo: ClassRepository,
+    @inject(ExamRepository) private readonly _examRepo: ExamRepository,
+    @inject(SubmissionRepository)
     private readonly _submissionRepo: SubmissionRepository,
   ) {}
 

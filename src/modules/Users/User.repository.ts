@@ -1,6 +1,8 @@
 import User, { type IUser } from "./userModel.js";
 import type { RegisterUserType } from "./dto/userTypes.js";
+import { singleton } from "tsyringe";
 
+@singleton()
 export class UserRepository {
   async create(userData: RegisterUserType): Promise<IUser> {
     return await User.create(userData);

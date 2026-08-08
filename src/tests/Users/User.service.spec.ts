@@ -2,22 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { UserService } from "../../modules/Users/User.service.js";
 import type { UserRepository } from "../../modules/Users/User.repository.js";
 import { HttpException } from "../../config/errorHandler.js";
+import type { EmailService } from "../../modules/Users/Email.service.js";
+import type { DeleteUserDataService } from "../../modules/Users/DeleteUserData.service.js";
+import type { OAuth2Client } from "google-auth-library";
 
 const { mockVerifyIdToken } = vi.hoisted(() => ({
   mockVerifyIdToken: vi.fn(),
-}));
-
-vi.mock("../../modules/Users/Email.service.js", () => ({
-  EmailService: class {
-    sendVerificationEmail = vi.fn().mockResolvedValue(undefined);
-    sendPasswordResetEmail = vi.fn().mockResolvedValue(undefined);
-  },
-}));
-
-vi.mock("google-auth-library", () => ({
-  OAuth2Client: class {
-    verifyIdToken = mockVerifyIdToken;
-  },
 }));
 
 import generateToken, { verifyRefreshToken } from "../../config/jwtService.js";
@@ -29,6 +19,9 @@ vi.mock("../../config/jwtService.js", () => ({
 
 describe("UserService", () => {
   let userRepoMock: Partial<UserRepository>;
+  let emailServiceMock: Partial<EmailService>;
+  let deleteUserDataMock: Partial<DeleteUserDataService>;
+  let googleClientMock: Partial<OAuth2Client>;
   let service: UserService;
 
   const mockUser = {
@@ -62,8 +55,24 @@ describe("UserService", () => {
       setVerificationToken: vi.fn(),
     };
 
+    emailServiceMock = {
+      sendVerificationEmail: vi.fn().mockResolvedValue(undefined),
+      sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
+    };
+
+    deleteUserDataMock = {
+      execute: vi.fn().mockResolvedValue(undefined),
+    };
+
+    googleClientMock = {
+      verifyIdToken: mockVerifyIdToken,
+    };
+
     service = new UserService(
       userRepoMock as UserRepository,
+      emailServiceMock as EmailService,
+      deleteUserDataMock as DeleteUserDataService,
+      googleClientMock as OAuth2Client,
     );
   });
 

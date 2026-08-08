@@ -3,10 +3,14 @@ import { SubmissionRepository } from "../Submission/Submission.repository.js";
 import { type IClass } from "./classModel.js";
 import { HttpException } from "../../config/errorHandler.js";
 import type { PaginatedResponse } from "../common/dto/pagination.dto.js";
+import { inject, singleton } from "tsyringe";
 
+@singleton()
 export class ClassService {
   constructor(
+    @inject(ClassRepository)
     private readonly _classRepository: ClassRepository,
+    @inject(SubmissionRepository)
     private readonly _submissionRepo: SubmissionRepository,
   ) {}
 

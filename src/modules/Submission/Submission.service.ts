@@ -1,16 +1,21 @@
-import type { ExamRepository } from "../Exams/Exam.repository.js";
-import type { SubmissionRepository } from "./Submission.repository.js";
-import { submissionQueue } from "./Submission.queue.js";
+import { ExamRepository } from "../Exams/Exam.repository.js";
+import { SubmissionRepository } from "./Submission.repository.js";
+import type { Queue } from "bullmq";
 import { HttpException } from "../../config/errorHandler.js";
 import type { ISubmission } from "./Submission.model.js";
 import type { PaginatedResponse } from "../common/dto/pagination.dto.js";
 import { deleteImage, extractPublicId } from "../../config/multer.js";
 import ExcelJS from "exceljs";
+import { inject, singleton } from "tsyringe";
+import { SUBMISSION_QUEUE } from "../../config/di.tokens.js";
 
+@singleton()
 export class SubmissionService {
   constructor(
-    private readonly _examRepo: ExamRepository,
+    @inject(ExamRepository) private readonly _examRepo: ExamRepository,
+    @inject(SubmissionRepository)
     private readonly _submissionRepo: SubmissionRepository,
+    @inject(SUBMISSION_QUEUE) private readonly _queue: Queue,
   ) {}
 
   async processSubmissions(
@@ -59,7 +64,7 @@ export class SubmissionService {
       },
     }));
 
-    await submissionQueue.addBulk(jobs);
+    await this._queue.addBulk(jobs);
 
     return pendingSubmissions.map((sub) => JSON.parse(JSON.stringify(sub)));
   }
@@ -156,7 +161,7 @@ export class SubmissionService {
       details: undefined,
     });
 
-    await submissionQueue.add(`reprocess-${submissionId}`, {
+    await this._queue.add(`reprocess-${submissionId}`, {
       submissionId,
       examId: submission.examId.toString(),
       imageUrl: submission.imageUrl,
@@ -212,7 +217,7 @@ export class SubmissionService {
       ),
     );
 
-    await submissionQueue.addBulk(jobs);
+    await this._queue.addBulk(jobs);
 
     return {
       message: `${failedSubmissions.length} submissão(ões) re-enfileirada(s) para processamento`,

@@ -2,17 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SubmissionService } from "../../modules/Submission/Submission.service.js";
 import type { ExamRepository } from "../../modules/Exams/Exam.repository.js";
 import type { SubmissionRepository } from "../../modules/Submission/Submission.repository.js";
+import type { Queue } from "bullmq";
 import { HttpException } from "../../config/errorHandler.js";
-
-vi.mock("../../modules/Submission/Submission.queue.js", () => ({
-  submissionQueue: { addBulk: vi.fn() },
-}));
-
-import { submissionQueue } from "../../modules/Submission/Submission.queue.js";
 
 describe("SubmissionService", () => {
   let examRepoMock: Partial<ExamRepository>;
   let subRepoMock: Partial<SubmissionRepository>;
+  let queueMock: { addBulk: ReturnType<typeof vi.fn>; add: ReturnType<typeof vi.fn> };
   let service: SubmissionService;
 
   beforeEach(() => {
@@ -30,10 +26,15 @@ describe("SubmissionService", () => {
       update: vi.fn(),
       delete: vi.fn(),
     };
+    queueMock = {
+      addBulk: vi.fn(),
+      add: vi.fn(),
+    };
 
     service = new SubmissionService(
       examRepoMock as ExamRepository,
       subRepoMock as SubmissionRepository,
+      queueMock as unknown as Queue,
     );
     vi.clearAllMocks();
   });
@@ -99,8 +100,8 @@ describe("SubmissionService", () => {
         status: "pending",
       });
 
-      expect(submissionQueue.addBulk).toHaveBeenCalledTimes(1);
-      expect(submissionQueue.addBulk).toHaveBeenCalledWith([
+      expect(queueMock.addBulk).toHaveBeenCalledTimes(1);
+      expect(queueMock.addBulk).toHaveBeenCalledWith([
         expect.objectContaining({
           name: "submission-sub-1",
           data: expect.objectContaining({
