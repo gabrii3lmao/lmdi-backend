@@ -88,4 +88,18 @@ export class UserRepository {
       { new: true },
     );
   }
+
+  async setAcceptedTerms(
+    userId: string,
+    acceptedTermsVersion: string,
+  ): Promise<IUser | null> {
+    return await User.findByIdAndUpdate(
+      userId,
+      {
+        acceptedTermsAt: new Date(),
+        acceptedTermsVersion,
+      },
+      { returnDocument: "after" },
+    );
+  }
 }

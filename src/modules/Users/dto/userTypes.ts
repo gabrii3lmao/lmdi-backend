@@ -4,6 +4,9 @@ export type RegisterUserType = {
     password: string;
     isVerified?: boolean;
     avatarUrl?: string;
+    acceptedTerms?: boolean;
+    acceptedTermsAt?: Date;
+    acceptedTermsVersion?: string;
 }
 
 export type LoginUserType = {

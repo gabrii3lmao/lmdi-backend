@@ -200,6 +200,16 @@ export class UserController {
     }
   };
 
+  acceptTerms = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const result = await this._userService.acceptTerms(userId);
+      return res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   deleteAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.id;

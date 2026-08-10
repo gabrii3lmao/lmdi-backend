@@ -91,7 +91,13 @@ describe("UserService", () => {
       const result = await service.register(registerData);
 
       expect(userRepoMock.findByEmail).toHaveBeenCalledWith("novo@test.com");
-      expect(userRepoMock.create).toHaveBeenCalledWith(registerData);
+      expect(userRepoMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ...registerData,
+          acceptedTermsAt: expect.any(Date),
+          acceptedTermsVersion: "v1",
+        }),
+      );
       expect(userRepoMock.setVerificationToken).toHaveBeenCalledWith(
         "novo@test.com",
         expect.any(String),

@@ -13,6 +13,8 @@ export interface IUser extends Document {
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
   avatarUrl?: string;
+  acceptedTermsAt?: Date;
+  acceptedTermsVersion?: string;
   isValidPassword(password: string): Promise<boolean>;
 }
 
@@ -49,6 +51,8 @@ const userSchema = new mongoose.Schema<IUser>(
     emailVerificationToken: { type: String },
     emailVerificationExpires: { type: Date },
     avatarUrl: { type: String, required: false },
+    acceptedTermsAt: { type: Date, required: false },
+    acceptedTermsVersion: { type: String, required: false },
   },
   { timestamps: true },
 );

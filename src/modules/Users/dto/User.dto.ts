@@ -12,6 +12,12 @@ export const userValidationSchema = z.object({
     .string({ error: "A senha é obrigatória" })
     .min(6, "A senha deve ter no mínimo 6 caracteres"),
 
+  acceptedTerms: z
+    .boolean({
+      error: "Você deve aceitar os Termos de Uso",
+    })
+    .refine((value) => value === true, "Você deve aceitar os Termos de Uso"),
+
   resetPasswordToken: z.string().optional(),
 });
 

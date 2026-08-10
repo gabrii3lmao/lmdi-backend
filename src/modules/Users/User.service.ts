@@ -9,6 +9,8 @@ import { DeleteUserDataService } from "./DeleteUserData.service.js";
 import { inject, singleton } from "tsyringe";
 import { OAUTH2_CLIENT } from "../../config/di.tokens.js";
 
+export const TERMS_VERSION = "v1";
+
 @singleton()
 export class UserService {
   constructor(
@@ -27,7 +29,11 @@ export class UserService {
       throw new HttpException("Email already in use", 400);
     }
 
-    const user = await this._userRepository.create(userData);
+    const user = await this._userRepository.create({
+      ...userData,
+      acceptedTermsAt: new Date(),
+      acceptedTermsVersion: TERMS_VERSION,
+    });
 
     const token = crypto.randomBytes(20).toString("hex");
     const expires = new Date(Date.now() + 3600000);
@@ -77,7 +83,22 @@ export class UserService {
         email: user.email,
         isVerified: user.isVerified,
         avatarUrl: user.avatarUrl || undefined,
+        acceptedTermsAt: user.acceptedTermsAt || undefined,
       },
+    };
+  }
+
+  async acceptTerms(userId: string) {
+    const user = await this._userRepository.setAcceptedTerms(
+      userId,
+      TERMS_VERSION,
+    );
+    if (!user) {
+      throw new HttpException("User not found", 404);
+    }
+    return {
+      acceptedTermsAt: user.acceptedTermsAt,
+      acceptedTermsVersion: user.acceptedTermsVersion,
     };
   }
 
@@ -212,6 +233,7 @@ export class UserService {
         email: user.email,
         isVerified: true,
         avatarUrl: user.avatarUrl || undefined,
+        acceptedTermsAt: user.acceptedTermsAt || undefined,
       },
     };
   }
@@ -226,6 +248,7 @@ export class UserService {
       name: user.name,
       email: user.email,
       avatarUrl: user.avatarUrl || undefined,
+      acceptedTermsAt: user.acceptedTermsAt || undefined,
     };
   }
 

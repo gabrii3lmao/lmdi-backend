@@ -47,7 +47,7 @@ describe("UserController", () => {
 
   describe("register", () => {
     it("deve registrar usuário e retornar 201 com mensagem de verificação", async () => {
-      req.body = { name: "Prof", email: "prof@test.com", password: "123456" };
+      req.body = { name: "Prof", email: "prof@test.com", password: "123456", acceptedTerms: true };
       vi.mocked(mockService.register!).mockResolvedValue({
         message: "Conta criada! Verifique seu email antes de fazer login.",
       } as any);
@@ -62,7 +62,7 @@ describe("UserController", () => {
     });
 
     it("deve chamar next com erro se registro falhar", async () => {
-      req.body = { name: "Prof", email: "prof@test.com", password: "123456" };
+      req.body = { name: "Prof", email: "prof@test.com", password: "123456", acceptedTerms: true };
       const error = new HttpException("Email already in use", 400);
       vi.mocked(mockService.register!).mockRejectedValue(error);
 
