@@ -62,6 +62,7 @@ const donationSchema = new mongoose.Schema<IDonation>(
 );
 
 donationSchema.index({ providerChargeId: 1 }, { unique: true, sparse: true });
+donationSchema.index({ providerSubscriptionId: 1 }, { sparse: true });
 
 const Donation = mongoose.model<IDonation>("Donation", donationSchema);
 

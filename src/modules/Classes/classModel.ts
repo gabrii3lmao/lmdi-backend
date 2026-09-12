@@ -13,6 +13,8 @@ const classSchema = new mongoose.Schema<IClass>(
   { timestamps: true },
 );
 
+classSchema.index({ teacherId: 1, createdAt: -1 });
+
 const Class = mongoose.model<IClass>("Class", classSchema);
 
 export default Class;

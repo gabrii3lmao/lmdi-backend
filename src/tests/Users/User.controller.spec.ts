@@ -25,6 +25,7 @@ describe("UserController", () => {
       sendVerificationEmail: vi.fn(),
       acceptTerms: vi.fn(),
       getTermsVersion: vi.fn(),
+      changePassword: vi.fn(),
     };
     mockRepo = {};
     controller = new UserController(
@@ -328,6 +329,59 @@ describe("UserController", () => {
       controller.getTermsVersion(req as Request, res as Response);
 
       expect(res.json).toHaveBeenCalledWith({ version: "v1" });
+    });
+  });
+
+  describe("changePassword", () => {
+    it("deve alterar a senha, limpar o cookie e retornar 200", async () => {
+      req.body = { currentPassword: "atual", newPassword: "nova-senha" };
+      vi.mocked(mockService.changePassword!).mockResolvedValue(undefined);
+
+      await controller.changePassword(
+        req as Request,
+        res as Response,
+        next as NextFunction,
+      );
+
+      expect(mockService.changePassword).toHaveBeenCalledWith(
+        "user-1",
+        "atual",
+        "nova-senha",
+      );
+      expect(res.clearCookie).toHaveBeenCalledWith(
+        "refreshToken",
+        expect.any(Object),
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Senha alterada com sucesso!",
+      });
+    });
+
+    it("deve chamar next com erro se a senha atual for inválida", async () => {
+      req.body = { currentPassword: "errada", newPassword: "nova-senha" };
+      const error = new HttpException("Senha atual incorreta", 401);
+      vi.mocked(mockService.changePassword!).mockRejectedValue(error);
+
+      await controller.changePassword(
+        req as Request,
+        res as Response,
+        next as NextFunction,
+      );
+
+      expect(next).toHaveBeenCalledWith(error);
+    });
+
+    it("deve chamar next com erro de validação se os campos forem inválidos", async () => {
+      req.body = { currentPassword: "", newPassword: "123" };
+
+      await controller.changePassword(
+        req as Request,
+        res as Response,
+        next as NextFunction,
+      );
+
+      expect(mockService.changePassword).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalled();
     });
   });
 });

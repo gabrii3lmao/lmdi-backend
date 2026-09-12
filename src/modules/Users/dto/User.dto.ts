@@ -29,4 +29,14 @@ export const loginValidationSchema = z.object({
     .min(6, "A senha deve ter no mínimo 6 caracteres"),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z
+    .string({ error: "A senha atual é obrigatória" })
+    .min(1, "A senha atual é obrigatória"),
+
+  newPassword: z
+    .string({ error: "A nova senha é obrigatória" })
+    .min(6, "A nova senha deve ter no mínimo 6 caracteres"),
+});
+
 export type UserValidationType = z.infer<typeof userValidationSchema>;

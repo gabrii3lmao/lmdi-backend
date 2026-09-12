@@ -262,10 +262,32 @@ export class UserService {
       name: user.name,
       email: user.email,
       avatarUrl: user.avatarUrl || undefined,
+      isVerified: user.isVerified,
+      createdAt: user.createdAt || undefined,
       acceptedTermsAt: user.acceptedTermsAt || undefined,
       acceptedTermsVersion: user.acceptedTermsVersion || undefined,
       termsVersion: TERMS_VERSION,
     };
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    const user = await this._userRepository.findById(userId);
+    if (!user) {
+      throw new HttpException("User not found", 404);
+    }
+
+    const isCurrentValid = await user.isValidPassword(currentPassword);
+    if (!isCurrentValid) {
+      throw new HttpException("Senha atual incorreta", 401);
+    }
+
+    user.password = newPassword;
+    user.refreshToken = undefined;
+    await user.save();
   }
 
   async updateAvatar(userId: string, avatarUrl: string) {

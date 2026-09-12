@@ -15,6 +15,7 @@ export interface IUser extends Document {
   avatarUrl?: string;
   acceptedTermsAt?: Date;
   acceptedTermsVersion?: string;
+  createdAt?: Date;
   isValidPassword(password: string): Promise<boolean>;
 }
 
@@ -56,6 +57,9 @@ const userSchema = new mongoose.Schema<IUser>(
   },
   { timestamps: true },
 );
+
+userSchema.index({ emailVerificationToken: 1 });
+userSchema.index({ resetPasswordToken: 1 });
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password") || !this.password) return;

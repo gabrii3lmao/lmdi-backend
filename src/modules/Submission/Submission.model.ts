@@ -50,6 +50,11 @@ const submissionSchema = new mongoose.Schema<ISubmission>(
   { timestamps: true },
 );
 
+submissionSchema.index({ userId: 1, createdAt: -1 });
+submissionSchema.index({ userId: 1, status: 1 });
+submissionSchema.index({ examId: 1, status: 1 });
+submissionSchema.index({ classId: 1 });
+
 const Submission = mongoose.model<ISubmission>("Submission", submissionSchema);
 
 export default Submission;

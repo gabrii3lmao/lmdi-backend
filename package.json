@@ -15,6 +15,7 @@
     "test:dashboard": "vitest src/tests/Dashboard/",
     "test:users": "vitest src/tests/Users/",
     "typecheck": "tsc --noEmit",
+    "db:indexes": "tsx src/scripts/syncIndexes.ts",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix"
   },

@@ -411,4 +411,47 @@ describe("UserService", () => {
       expect(service.getTermsVersion()).toEqual({ version: "v1" });
     });
   });
+
+  describe("changePassword", () => {
+    it("deve alterar a senha quando a senha atual for válida", async () => {
+      const save = vi.fn().mockResolvedValue(undefined);
+      const user = {
+        ...mockUser,
+        isValidPassword: vi.fn().mockResolvedValue(true),
+        save,
+        refreshToken: "refresh-token-123",
+      };
+      vi.mocked(userRepoMock.findById!).mockResolvedValue(user as any);
+
+      await service.changePassword("user-1", "senha-atual", "nova-senha");
+
+      expect(user.isValidPassword).toHaveBeenCalledWith("senha-atual");
+      expect(user.password).toBe("nova-senha");
+      expect(user.refreshToken).toBeUndefined();
+      expect(save).toHaveBeenCalled();
+    });
+
+    it("deve lançar HttpException 401 se a senha atual for incorreta", async () => {
+      const save = vi.fn();
+      const user = {
+        ...mockUser,
+        isValidPassword: vi.fn().mockResolvedValue(false),
+        save,
+      };
+      vi.mocked(userRepoMock.findById!).mockResolvedValue(user as any);
+
+      await expect(
+        service.changePassword("user-1", "senha-errada", "nova-senha"),
+      ).rejects.toMatchObject({ statusCode: 401 });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("deve lançar HttpException 404 se o usuário não existir", async () => {
+      vi.mocked(userRepoMock.findById!).mockResolvedValue(null);
+
+      await expect(
+        service.changePassword("user-1", "atual", "nova"),
+      ).rejects.toMatchObject({ statusCode: 404 });
+    });
+  });
 });

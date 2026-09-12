@@ -1,7 +1,11 @@
 import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
 import { UserService } from "./User.service.js";
-import { userValidationSchema, loginValidationSchema } from "./dto/User.dto.js";
+import {
+  userValidationSchema,
+  loginValidationSchema,
+  changePasswordSchema,
+} from "./dto/User.dto.js";
 import { UserRepository } from "./User.repository.js";
 import { EmailService } from "./Email.service.js";
 import { inject, injectable } from "tsyringe";
@@ -200,6 +204,31 @@ export class UserController {
     }
   };
 
+  changePassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user!.id;
+      const { currentPassword, newPassword } = changePasswordSchema.parse(
+        req.body,
+      );
+
+      await this._userService.changePassword(
+        userId,
+        currentPassword,
+        newPassword,
+      );
+
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+      });
+
+      return res.json({ message: "Senha alterada com sucesso!" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   acceptTerms = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.id;
@@ -237,6 +266,10 @@ export class UserController {
 
   testEmail = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      if (process.env.NODE_ENV === "production") {
+        return res.status(404).json({ message: "Rota não encontrada" });
+      }
+
       const email = req.query.email as string;
 
       if (!email) {
