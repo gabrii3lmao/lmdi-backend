@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../middlewares/authMiddleware.js";
+import termsMiddleware from "../../middlewares/termsMiddleware.js";
 import { validate } from "../../middlewares/validationMiddleware.js";
 
 import { ExamController } from "./Exam.controller.js";
@@ -11,7 +12,7 @@ const examRouter = Router();
 
 const examController = container.resolve(ExamController);
 
-examRouter.use(authMiddleware);
+examRouter.use(authMiddleware, termsMiddleware);
 
 examRouter.post("/", validate(examValidationSchema), examController.create);
 

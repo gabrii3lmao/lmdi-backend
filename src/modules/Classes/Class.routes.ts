@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../middlewares/authMiddleware.js";
+import termsMiddleware from "../../middlewares/termsMiddleware.js";
 import { ClassController } from "./Class.controller.js";
 import { validate } from "../../middlewares/validationMiddleware.js";
 import { classValidationSchema } from "./dto/create-class.js";
@@ -10,24 +11,23 @@ const classController = container.resolve(ClassController);
 
 const classRouter = Router();
 
+classRouter.use(authMiddleware, termsMiddleware);
+
 classRouter.get(
   "/",
-  authMiddleware,
   validate(paginationQuerySchema, "query"),
   classController.getClasses,
 );
 classRouter.post(
   "/",
-  authMiddleware,
   validate(classValidationSchema),
   classController.createClass,
 );
 classRouter.put(
   "/:id",
-  authMiddleware,
   validate(classValidationSchema),
   classController.updateClass,
 );
-classRouter.delete("/:id", authMiddleware, classController.deleteClass);
+classRouter.delete("/:id", classController.deleteClass);
 
 export default classRouter;

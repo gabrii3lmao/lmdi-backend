@@ -53,6 +53,7 @@ describe("UserService", () => {
       findByEmailVerificationToken: vi.fn(),
       markAsVerified: vi.fn(),
       setVerificationToken: vi.fn(),
+      setAcceptedTerms: vi.fn(),
     };
 
     emailServiceMock = {
@@ -370,6 +371,44 @@ describe("UserService", () => {
       await expect(
         service.googleLogin("bad-token"),
       ).rejects.toMatchObject({ statusCode: 401 });
+    });
+  });
+
+  describe("acceptTerms", () => {
+    it("deve registrar o aceite da versão vigente", async () => {
+      const user = {
+        ...mockUser,
+        acceptedTermsAt: new Date(),
+        acceptedTermsVersion: "v1",
+      };
+      vi.mocked(userRepoMock.setAcceptedTerms!).mockResolvedValue(user as any);
+
+      const result = await service.acceptTerms("user-1");
+
+      expect(userRepoMock.setAcceptedTerms).toHaveBeenCalledWith("user-1", "v1");
+      expect(result.acceptedTermsVersion).toBe("v1");
+      expect(result.termsVersion).toBe("v1");
+    });
+
+    it("deve lançar HttpException 409 se a versão informada for divergente", async () => {
+      await expect(service.acceptTerms("user-1", "v0")).rejects.toMatchObject({
+        statusCode: 409,
+      });
+      expect(userRepoMock.setAcceptedTerms).not.toHaveBeenCalled();
+    });
+
+    it("deve lançar HttpException 404 se usuário não existir", async () => {
+      vi.mocked(userRepoMock.setAcceptedTerms!).mockResolvedValue(null);
+
+      await expect(service.acceptTerms("user-1")).rejects.toMatchObject({
+        statusCode: 404,
+      });
+    });
+  });
+
+  describe("getTermsVersion", () => {
+    it("deve retornar a versão vigente dos termos", () => {
+      expect(service.getTermsVersion()).toEqual({ version: "v1" });
     });
   });
 });

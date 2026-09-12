@@ -8,8 +8,9 @@ import { OAuth2Client } from "google-auth-library";
 import { DeleteUserDataService } from "./DeleteUserData.service.js";
 import { inject, singleton } from "tsyringe";
 import { OAUTH2_CLIENT } from "../../config/di.tokens.js";
+import { TERMS_VERSION } from "../../config/terms.js";
 
-export const TERMS_VERSION = "v1";
+export { TERMS_VERSION };
 
 @singleton()
 export class UserService {
@@ -84,11 +85,21 @@ export class UserService {
         isVerified: user.isVerified,
         avatarUrl: user.avatarUrl || undefined,
         acceptedTermsAt: user.acceptedTermsAt || undefined,
+        acceptedTermsVersion: user.acceptedTermsVersion || undefined,
+        termsVersion: TERMS_VERSION,
       },
     };
   }
 
-  async acceptTerms(userId: string) {
+  getTermsVersion() {
+    return { version: TERMS_VERSION };
+  }
+
+  async acceptTerms(userId: string, version?: string) {
+    if (version && version !== TERMS_VERSION) {
+      throw new HttpException("Versão dos termos desatualizada", 409);
+    }
+
     const user = await this._userRepository.setAcceptedTerms(
       userId,
       TERMS_VERSION,
@@ -99,6 +110,7 @@ export class UserService {
     return {
       acceptedTermsAt: user.acceptedTermsAt,
       acceptedTermsVersion: user.acceptedTermsVersion,
+      termsVersion: TERMS_VERSION,
     };
   }
 
@@ -234,6 +246,8 @@ export class UserService {
         isVerified: true,
         avatarUrl: user.avatarUrl || undefined,
         acceptedTermsAt: user.acceptedTermsAt || undefined,
+        acceptedTermsVersion: user.acceptedTermsVersion || undefined,
+        termsVersion: TERMS_VERSION,
       },
     };
   }
@@ -249,6 +263,8 @@ export class UserService {
       email: user.email,
       avatarUrl: user.avatarUrl || undefined,
       acceptedTermsAt: user.acceptedTermsAt || undefined,
+      acceptedTermsVersion: user.acceptedTermsVersion || undefined,
+      termsVersion: TERMS_VERSION,
     };
   }
 

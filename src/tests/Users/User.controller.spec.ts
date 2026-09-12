@@ -23,6 +23,8 @@ describe("UserController", () => {
       refreshAccessToken: vi.fn(),
       verifyEmail: vi.fn(),
       sendVerificationEmail: vi.fn(),
+      acceptTerms: vi.fn(),
+      getTermsVersion: vi.fn(),
     };
     mockRepo = {};
     controller = new UserController(
@@ -281,6 +283,51 @@ describe("UserController", () => {
       expect(res.json).toHaveBeenCalledWith({
         message: "Refresh token inválido ou expirado",
       });
+    });
+  });
+
+  describe("acceptTerms", () => {
+    it("deve repassar a versão informada e retornar o aceite", async () => {
+      req.body = { version: "v1" };
+      vi.mocked(mockService.acceptTerms!).mockResolvedValue({
+        acceptedTermsAt: new Date(),
+        acceptedTermsVersion: "v1",
+        termsVersion: "v1",
+      } as any);
+
+      await controller.acceptTerms(
+        req as Request,
+        res as Response,
+        next as NextFunction,
+      );
+
+      expect(mockService.acceptTerms).toHaveBeenCalledWith("user-1", "v1");
+      expect(res.json).toHaveBeenCalledWith(
+        expect.objectContaining({ acceptedTermsVersion: "v1" }),
+      );
+    });
+
+    it("deve chamar next com erro se o aceite falhar", async () => {
+      const error = new HttpException("Versão dos termos desatualizada", 409);
+      vi.mocked(mockService.acceptTerms!).mockRejectedValue(error);
+
+      await controller.acceptTerms(
+        req as Request,
+        res as Response,
+        next as NextFunction,
+      );
+
+      expect(next).toHaveBeenCalledWith(error);
+    });
+  });
+
+  describe("getTermsVersion", () => {
+    it("deve retornar a versão vigente", () => {
+      vi.mocked(mockService.getTermsVersion!).mockReturnValue({ version: "v1" });
+
+      controller.getTermsVersion(req as Request, res as Response);
+
+      expect(res.json).toHaveBeenCalledWith({ version: "v1" });
     });
   });
 });

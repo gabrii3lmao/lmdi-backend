@@ -8,6 +8,7 @@ const userController = container.resolve(UserController);
 
 authRouter.post("/signup", userController.register);
 authRouter.post("/signin", userController.login);
+authRouter.get("/terms-version", userController.getTermsVersion);
 authRouter.post("/signout", authMiddleware, userController.logout);
 authRouter.post("/refresh-token", userController.refreshToken);
 authRouter.post("/google", userController.googleLogin);

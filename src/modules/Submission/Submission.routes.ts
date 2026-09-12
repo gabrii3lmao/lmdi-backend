@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../middlewares/authMiddleware.js";
+import termsMiddleware from "../../middlewares/termsMiddleware.js";
 import { validate } from "../../middlewares/validationMiddleware.js";
 import { SubmissionController } from "./Submission.controller.js";
 import {
@@ -17,7 +18,7 @@ import { container } from "../../config/container.js";
 const submissionRouter = Router();
 const submissionController = container.resolve(SubmissionController);
 
-submissionRouter.use(authMiddleware);
+submissionRouter.use(authMiddleware, termsMiddleware);
 
 submissionRouter.get(
   "/upload-signature",
