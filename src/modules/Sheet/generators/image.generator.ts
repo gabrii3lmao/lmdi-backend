@@ -9,7 +9,7 @@ export async function renderSheetImage(
   const pdfBuffer = await renderSheetPdf(layout);
 
   const pages = await pdfToPng(pdfBuffer, {
-    viewportScale: 2.0,
+    viewportScale: 3.0,
     returnPageContent: true,
     disableFontFace: true,
   });

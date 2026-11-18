@@ -18,6 +18,15 @@ const LOGO_PATH = path.resolve(__dirname, "../../../assets/logo1.png");
 const BRAND_GREEN = "#16a34a";
 const COLUMN_HEADER_OFFSET = 16;
 
+// Tamanhos de fonte (aumentados para melhorar a leitura por OCR)
+const TITLE_FONT_SIZE = 18;
+const HEADER_FONT_SIZE = 12;
+const INSTRUCTION_FONT_SIZE = 8.5;
+const COLUMN_HEADER_FONT_SIZE = 11;
+const QUESTION_NUMBER_FONT_SIZE = 12;
+const FOOTER_FONT_SIZE = 9;
+const BRAND_FONT_SIZE = 11;
+
 function loadLogo(): Buffer | null {
   try {
     return readFileSync(LOGO_PATH);
@@ -53,7 +62,7 @@ function drawHeader(
   // Título
   doc
     .font("Helvetica-Bold")
-    .fontSize(16)
+    .fontSize(TITLE_FONT_SIZE)
     .fillColor("#111827")
     .text(metadata.title, left, currentY, {
       width: contentWidth,
@@ -61,43 +70,41 @@ function drawHeader(
       lineBreak: false,
     });
 
-  currentY += 28;
+  currentY += 30;
 
-  doc.font("Helvetica").fontSize(10).fillColor("#111827");
+  doc.font("Helvetica").fontSize(HEADER_FONT_SIZE).fillColor("#111827");
 
   // Linha 1: Nome do Aluno
   doc.text("Nome:", left, currentY);
   const nomeLabelWidth = doc.widthOfString("Nome: ");
   doc
-    .moveTo(left + nomeLabelWidth + 5, currentY + 9)
-    .lineTo(left + contentWidth, currentY + 9)
+    .moveTo(left + nomeLabelWidth + 5, currentY + 12)
+    .lineTo(left + contentWidth, currentY + 12)
     .lineWidth(0.5)
     .strokeColor("#9ca3af")
     .stroke();
 
-  currentY += 22;
+  currentY += 24;
 
   // Linha 2: Professor e Turma
   doc.text("Professor:", left, currentY);
   const profLabelWidth = doc.widthOfString("Professor: ");
   const profLineEnd = left + contentWidth * 0.6;
   doc
-    .moveTo(left + profLabelWidth + 5, currentY + 9)
-    .lineTo(profLineEnd - 10, currentY + 9)
+    .moveTo(left + profLabelWidth + 5, currentY + 12)
+    .lineTo(profLineEnd - 10, currentY + 12)
     .stroke();
 
   let turmaText = "Turma: ";
-  if (metadata.className) {
-    turmaText += metadata.className;
-  }
+
   doc.text(turmaText, profLineEnd, currentY);
   const turmaLabelWidth = doc.widthOfString(turmaText);
   doc
-    .moveTo(profLineEnd + turmaLabelWidth + 5, currentY + 9)
-    .lineTo(left + contentWidth, currentY + 9)
+    .moveTo(profLineEnd + turmaLabelWidth + 5, currentY + 12)
+    .lineTo(left + contentWidth, currentY + 12)
     .stroke();
 
-  currentY += 22;
+  currentY += 24;
 
   // Linha 3: Nº e Data (Data alinhada à direita)
   doc.text("Nº:", left, currentY);
@@ -110,17 +117,17 @@ function drawHeader(
   const dataStartX = left + contentWidth - dataTextWidth;
 
   doc
-    .moveTo(left + numLabelWidth + 5, currentY + 9)
-    .lineTo(dataStartX - 15, currentY + 9) // A linha do Nº vai até 15px antes da Data
+    .moveTo(left + numLabelWidth + 5, currentY + 12)
+    .lineTo(dataStartX - 15, currentY + 12) // A linha do Nº vai até 15px antes da Data
     .stroke();
 
   doc.text(dataText, dataStartX, currentY);
 
-  currentY += 20;
+  currentY += 22;
 
   // Instruções de preenchimento
   doc
-    .fontSize(7)
+    .fontSize(INSTRUCTION_FONT_SIZE)
     .fillColor("#6b7280")
     .text(
       "Preencha completamente a bolha da alternativa escolhida, usando caneta preta. Não rasure.",
@@ -176,11 +183,12 @@ function drawColumnHeaders(
 
       const centerX = bubbleCenterX(x, k, m);
 
+      doc.font("Helvetica-Bold").fontSize(COLUMN_HEADER_FONT_SIZE);
+      const letterWidth = doc.widthOfString(letter);
+
       doc
-        .font("Helvetica-Bold")
-        .fontSize(7)
         .fillColor("#0e141e")
-        .text(letter, centerX - 2, headerY, {
+        .text(letter, centerX - letterWidth / 2, headerY, {
           lineBreak: false,
         });
     }
@@ -200,13 +208,18 @@ function drawRow(
 
   doc
     .font("Helvetica-Bold")
-    .fontSize(8)
+    .fontSize(QUESTION_NUMBER_FONT_SIZE)
     .fillColor("#111827")
-    .text(String(questionNumber).padStart(2, "0"), x, centerY - 4, {
-      width: m.questionNumberWidth,
-      align: "right",
-      lineBreak: false,
-    });
+    .text(
+      String(questionNumber).padStart(2, "0"),
+      x,
+      centerY - QUESTION_NUMBER_FONT_SIZE * 0.36,
+      {
+        width: m.questionNumberWidth,
+        align: "right",
+        lineBreak: false,
+      },
+    );
 
   for (let k = 0; k < choicesCount; k++) {
     const centerX = bubbleCenterX(x, k, m);
@@ -273,7 +286,7 @@ function drawFooter(
 
   doc
     .font("Helvetica")
-    .fontSize(8) // Aumentado de 7 para 8
+    .fontSize(FOOTER_FONT_SIZE)
     .fillColor("#6b7280")
     .text(
       `Página ${pageIndex + 1} de ${layout.pagesCount}`,
@@ -288,7 +301,7 @@ function drawFooter(
   const wordmark = "LetMeDoIt";
   const logoSize = 28; // Aumentado de 24 para 28
 
-  doc.font("Helvetica-Bold").fontSize(10); // Fonte da marca maior
+  doc.font("Helvetica-Bold").fontSize(BRAND_FONT_SIZE);
   const wordmarkWidth = doc.widthOfString(wordmark);
   const totalWidth = wordmarkWidth + (logo ? logoSize + 6 : 0);
   let x = m.pageWidth - m.marginRight - totalWidth;
