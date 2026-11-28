@@ -12,17 +12,25 @@ import errorMiddleware from "./middlewares/errorMiddleware.js";
 import { globalLimiter } from "./middlewares/rateLimiterMiddleware.js";
 
 const app = express();
-app.set("trust proxy", true);
+// Um único proxy (Render/nginx) na frente da app. Confiar em `true` permitiria
+// que qualquer cliente forjasse o X-Forwarded-For e escapasse do rate limit.
+app.set("trust proxy", 1);
+
+const isProduction = process.env.NODE_ENV === "production";
 
 // Origens do front-end permitidas: FRONTEND_URLS (lista separada por vírgula)
-// ou, na falta dela, FRONTEND_URL. Sempre inclui o localhost de desenvolvimento.
+// ou, na falta dela, FRONTEND_URL. O localhost só entra fora de produção.
 const frontendUrls = (process.env.FRONTEND_URLS ?? process.env.FRONTEND_URL ?? "")
   .split(",")
   .map((url) => url.trim())
   .filter(Boolean);
+const allowedOrigins = [
+  ...frontendUrls,
+  ...(isProduction ? [] : ["http://localhost:5173"]),
+];
 app.use(
   cors({
-    origin: [...frontendUrls, "http://localhost:5173"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );

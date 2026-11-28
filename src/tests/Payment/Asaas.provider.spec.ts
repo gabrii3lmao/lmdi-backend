@@ -235,5 +235,47 @@ describe("AsaasPaymentProvider", () => {
         provider.handleWebhook(Buffer.from('{"event":"PAYMENT_CONFIRMED"}')),
       ).rejects.toThrow(HttpException);
     });
+
+    it("retorna status null para eventos não mapeados", async () => {
+      const result = await provider.handleWebhook(
+        Buffer.from(
+          JSON.stringify({ event: "PAYMENT_UPDATED", payment: { id: "pay_1" } }),
+        ),
+      );
+
+      expect(result.status).toBeNull();
+    });
+
+    it("falha fechado em produção quando o token não está configurado", async () => {
+      process.env.NODE_ENV = "production";
+      delete process.env.ASAAS_WEBHOOK_AUTH_TOKEN;
+
+      await expect(
+        provider.handleWebhook(
+          Buffer.from('{"event":"PAYMENT_CONFIRMED","payment":{"id":"p"}}'),
+        ),
+      ).rejects.toThrow(HttpException);
+    });
+
+    it("mapeia 401 do ASAAS para 502 (não desloga o usuário)", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 401,
+          text: async () => "invalid access token",
+        }),
+      );
+
+      await expect(
+        provider.createCharge({
+          customerId: "cus_0001",
+          amountCents: 1500,
+          billingType: "PIX",
+          description: "Doação",
+          recurring: false,
+        }),
+      ).rejects.toMatchObject({ statusCode: 502 });
+    });
   });
 });

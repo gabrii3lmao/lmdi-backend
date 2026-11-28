@@ -91,3 +91,26 @@ export const suapLimiter = rateLimit({
   ),
   store: createStore("rl:suap:"),
 });
+
+// Doações — criação: cada chamada cria cliente + cobrança no ASAAS. 5 por hora.
+export const donationCreateLimiter = rateLimit({
+  ...baseOptions,
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: tooManyRequests(
+    "Muitas tentativas de doação a partir deste IP. Tente novamente mais tarde.",
+  ),
+  store: createStore("rl:donation:create:"),
+});
+
+// Doações — consulta: o front faz polling do status (até ~40 consultas por
+// doação), então o limite precisa ser mais folgado que o de criação.
+export const donationReadLimiter = rateLimit({
+  ...baseOptions,
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  message: tooManyRequests(
+    "Muitas consultas de doação. Tente novamente em alguns minutos.",
+  ),
+  store: createStore("rl:donation:read:"),
+});

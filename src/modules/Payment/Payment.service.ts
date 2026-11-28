@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { inject, singleton } from "tsyringe";
 import { HttpException } from "../../config/errorHandler.js";
 import { PAYMENT_PROVIDER } from "../../config/di.tokens.js";
@@ -41,6 +42,9 @@ export class PaymentService {
     });
 
     const donation = await this._donationRepo.create({
+      // ID público opaco: o front usa este valor para consultar o status,
+      // sem expor o ObjectId sequencial do Mongo.
+      publicId: crypto.randomBytes(16).toString("hex"),
       customerName: data.name,
       customerEmail: data.email,
       amountCents: data.amountCents,
@@ -55,7 +59,7 @@ export class PaymentService {
     });
 
     return {
-      id: donation._id.toString(),
+      id: donation.publicId ?? donation._id.toString(),
       amountCents: donation.amountCents,
       billingType: donation.billingType,
       recurring: donation.recurring,
@@ -69,7 +73,12 @@ export class PaymentService {
    * fluxo funciona mesmo sem webhook em dev) e atualiza o registro local.
    */
   async getDonation(id: string) {
-    const donation = await this._donationRepo.findById(id);
+    // 32 hex = publicId; 24 hex = ObjectId (doações antigas, compatibilidade).
+    const donation =
+      id.length === 32
+        ? await this._donationRepo.findByPublicId(id)
+        : await this._donationRepo.findById(id);
+
     if (!donation) {
       throw new HttpException("Doação não encontrada", 404);
     }
@@ -97,6 +106,12 @@ export class PaymentService {
   async handleWebhook(rawBody: Buffer, token?: string) {
     const event = await this._provider.handleWebhook(rawBody, token);
 
+    // Evento não mapeado (ex.: PAYMENT_CREATED, PAYMENT_UPDATED): ignora em
+    // vez de regravar "pending" e rebaixar uma doação já paga.
+    if (event.status === null) {
+      return event;
+    }
+
     const donation =
       (event.subscriptionId
         ? await this._donationRepo.findByProviderSubscriptionId(event.subscriptionId)
@@ -122,7 +137,7 @@ export class PaymentService {
 
   private serialize(donation: IDonation, status: DonationStatus) {
     return {
-      id: donation._id,
+      id: donation.publicId ?? donation._id.toString(),
       customerName: donation.customerName,
       customerEmail: donation.customerEmail,
       amountCents: donation.amountCents,

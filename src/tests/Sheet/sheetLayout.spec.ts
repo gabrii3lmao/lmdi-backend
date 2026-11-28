@@ -5,6 +5,7 @@ import {
   computeColumnWidth,
   columnX,
   rowY,
+  SHEET_METRICS,
 } from "../../modules/Sheet/layout/sheetLayout.js";
 
 function makeLayout(questionsCount: number, choicesCount = 5) {
@@ -24,8 +25,18 @@ describe("sheetLayout", () => {
     expect(layout.columnsCount).toBe(2);
   });
 
-  it("cabe 11 linhas por coluna na grade A5", () => {
-    expect(computeQuestionsPerColumn()).toBe(11);
+  it("calcula as linhas que cabem na área útil da página", () => {
+    const usableHeight =
+      SHEET_METRICS.pageHeight -
+      SHEET_METRICS.marginTop -
+      SHEET_METRICS.marginBottom -
+      SHEET_METRICS.headerHeight -
+      SHEET_METRICS.footerHeight;
+
+    expect(computeQuestionsPerColumn()).toBe(
+      Math.floor(usableHeight / SHEET_METRICS.rowHeight),
+    );
+    expect(computeQuestionsPerColumn()).toBeGreaterThanOrEqual(8);
   });
 
   it("calcula a largura da coluna", () => {
@@ -35,28 +46,35 @@ describe("sheetLayout", () => {
   });
 
   it("pagina provas curtas em 1 página", () => {
+    const perPage = computeQuestionsPerColumn() * 2;
+
     expect(makeLayout(10).pagesCount).toBe(1);
-    expect(makeLayout(22).pagesCount).toBe(1);
+    expect(makeLayout(perPage).pagesCount).toBe(1);
   });
 
   it("pagina provas maiores em 2 páginas", () => {
-    expect(makeLayout(25).pagesCount).toBe(2);
-    expect(makeLayout(40).pagesCount).toBe(2);
+    const perPage = computeQuestionsPerColumn() * 2;
+
+    expect(makeLayout(perPage + 1).pagesCount).toBe(2);
+    expect(makeLayout(perPage + 5).pagesCount).toBe(2);
   });
 
-  it("preenche a coluna 0 antes de usar a coluna 1", () => {
+  it("distribui as questões equilibradamente entre as colunas", () => {
     const layout = makeLayout(14);
+    const perColumn = Math.ceil(14 / 2);
 
     const q1 = layout.questions.find((q) => q.questionNumber === 1)!;
     const q2 = layout.questions.find((q) => q.questionNumber === 2)!;
-    const q12 = layout.questions.find((q) => q.questionNumber === 12)!;
+    const firstOfSecondColumn = layout.questions.find(
+      (q) => q.columnIndex === 1,
+    )!;
 
     expect(q1.columnIndex).toBe(0);
     expect(q1.rowIndex).toBe(0);
     expect(q2.columnIndex).toBe(0);
     expect(q2.rowIndex).toBe(1);
-    expect(q12.columnIndex).toBe(1);
-    expect(q12.rowIndex).toBe(0);
+    expect(firstOfSecondColumn.questionNumber).toBe(perColumn + 1);
+    expect(firstOfSecondColumn.rowIndex).toBe(0);
   });
 
   it("suporta 4 alternativas (A-D)", () => {

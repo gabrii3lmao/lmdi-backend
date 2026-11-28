@@ -6,6 +6,10 @@ import {
   createDonationSchema,
   donationIdParamsSchema,
 } from "./dto/payment.dto.js";
+import {
+  donationCreateLimiter,
+  donationReadLimiter,
+} from "../../middlewares/rateLimiterMiddleware.js";
 
 const paymentRouter = Router();
 
@@ -15,12 +19,14 @@ const paymentController = container.resolve(PaymentController);
 // funciona para qualquer visitante, logado ou não.
 paymentRouter.post(
   "/donations",
+  donationCreateLimiter,
   validate(createDonationSchema),
   paymentController.createDonation,
 );
 
 paymentRouter.get(
   "/donations/:donationId",
+  donationReadLimiter,
   validate(donationIdParamsSchema, "params"),
   paymentController.getDonation,
 );

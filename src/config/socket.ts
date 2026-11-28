@@ -4,13 +4,16 @@ import { verifyAccessToken } from "./jwtService.js";
 
 let io: Server | null = null;
 
-// Mesmas origens do CORS HTTP (FRONTEND_URLS/FRONTEND_URL + localhost).
+// Mesmas origens do CORS HTTP (FRONTEND_URLS/FRONTEND_URL). O localhost só
+// entra fora de produção.
 function allowedOrigins(): string[] {
   const urls = (process.env.FRONTEND_URLS ?? process.env.FRONTEND_URL ?? "")
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean);
-  return [...urls, "http://localhost:5173"];
+  return process.env.NODE_ENV === "production"
+    ? urls
+    : [...urls, "http://localhost:5173"];
 }
 
 export function setupSocket(server: HttpServer) {

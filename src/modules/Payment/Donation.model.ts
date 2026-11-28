@@ -17,6 +17,8 @@ export type DonationStatus =
   | "cancelled";
 
 export interface IDonation extends mongoose.Document {
+  /** Identificador público opaco (não expõe o ObjectId do Mongo). */
+  publicId: string;
   customerName: string;
   customerEmail: string;
   amountCents: number;
@@ -38,6 +40,7 @@ export interface IDonation extends mongoose.Document {
 
 const donationSchema = new mongoose.Schema<IDonation>(
   {
+    publicId: { type: String, required: true },
     customerName: { type: String, required: true },
     customerEmail: { type: String, required: true },
     amountCents: { type: Number, required: true, min: 100 },
@@ -61,6 +64,7 @@ const donationSchema = new mongoose.Schema<IDonation>(
   { timestamps: true },
 );
 
+donationSchema.index({ publicId: 1 }, { unique: true, sparse: true });
 donationSchema.index({ providerChargeId: 1 }, { unique: true, sparse: true });
 donationSchema.index({ providerSubscriptionId: 1 }, { sparse: true });
 

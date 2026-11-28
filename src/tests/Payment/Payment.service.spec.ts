@@ -34,6 +34,7 @@ describe("PaymentService", () => {
     repoMock = {
       create: vi.fn(),
       findById: vi.fn(),
+      findByPublicId: vi.fn(),
       findByProviderChargeId: vi.fn(),
       findByProviderSubscriptionId: vi.fn(),
       updateStatus: vi.fn(),
@@ -88,6 +89,7 @@ describe("PaymentService", () => {
       });
       expect(repoMock.create).toHaveBeenCalledWith(
         expect.objectContaining({
+          publicId: expect.stringMatching(/^[0-9a-f]{32}$/),
           providerCustomerId: "cus_123",
           providerChargeId: "pay_123",
           status: "pending",
@@ -175,6 +177,30 @@ describe("PaymentService", () => {
 
       await expect(service.getDonation("nada")).rejects.toThrow(HttpException);
     });
+
+    it("consulta pelo publicId quando o id tem 32 caracteres", async () => {
+      const publicId = "a".repeat(32);
+      vi.mocked(repoMock.findByPublicId!).mockResolvedValue(
+        makeDonation({ publicId }) as any,
+      );
+
+      const result = await service.getDonation(publicId);
+
+      expect(repoMock.findByPublicId).toHaveBeenCalledWith(publicId);
+      expect(repoMock.findById).not.toHaveBeenCalled();
+      expect(result.id).toBe(publicId);
+    });
+
+    it("não expõe o ObjectId no id público", async () => {
+      vi.mocked(repoMock.findByPublicId!).mockResolvedValue(
+        makeDonation({ publicId: "b".repeat(32) }) as any,
+      );
+
+      const result = await service.getDonation("b".repeat(32));
+
+      expect(result.id).toBe("b".repeat(32));
+      expect(result.id).not.toBe("donation-123");
+    });
   });
 
   describe("handleWebhook", () => {
@@ -221,6 +247,20 @@ describe("PaymentService", () => {
 
       expect(repoMock.updateStatus).not.toHaveBeenCalled();
       expect(result.chargeId).toBe("pay_inexistente");
+    });
+
+    it("ignora eventos não mapeados sem tocar no status da doação", async () => {
+      vi.mocked(providerMock.handleWebhook!).mockResolvedValue({
+        type: "PAYMENT_UPDATED",
+        chargeId: "pay_123",
+        status: null,
+      });
+
+      const result = await service.handleWebhook(Buffer.from("{}"), "token");
+
+      expect(repoMock.findByProviderChargeId).not.toHaveBeenCalled();
+      expect(repoMock.updateStatus).not.toHaveBeenCalled();
+      expect(result.status).toBeNull();
     });
   });
 });

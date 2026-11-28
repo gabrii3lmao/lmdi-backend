@@ -59,7 +59,8 @@ export interface WebhookEvent {
   chargeId: string;
   /** ID da assinatura (apenas cobranças recorrentes). Usado para localizar a doação via `providerSubscriptionId`. */
   subscriptionId?: string;
-  status: ChargeStatus;
+  /** Status normalizado. `null` = evento não mapeado e deve ser ignorado. */
+  status: ChargeStatus | null;
 }
 
 export interface IPaymentProvider {

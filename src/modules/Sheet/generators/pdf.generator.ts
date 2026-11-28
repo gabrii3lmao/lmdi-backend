@@ -95,7 +95,7 @@ function drawHeader(
     .lineTo(profLineEnd - 10, currentY + 12)
     .stroke();
 
-  let turmaText = "Turma: ";
+  const turmaText = "Turma: ";
 
   doc.text(turmaText, profLineEnd, currentY);
   const turmaLabelWidth = doc.widthOfString(turmaText);

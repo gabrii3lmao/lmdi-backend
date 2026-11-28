@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { HttpException } from "../../../config/errorHandler.js";
 import type { BillingType } from "../dto/payment.dto.js";
 import type {
@@ -88,9 +89,25 @@ export class AsaasPaymentProvider implements IPaymentProvider {
 
     if (!res.ok) {
       const body = await res.text();
+      const isProduction = process.env.NODE_ENV === "production";
+
+      // Evita logar/repassar o corpo do ASAAS em produção: ele pode ecoar
+      // dados pessoais (CPF/CNPJ) enviados na requisição.
+      console.error(
+        isProduction
+          ? `[ASAAS] request failed with status ${res.status}`
+          : `[ASAAS] ${res.status}: ${body}`,
+      );
+
       throw new HttpException(
-        `ASAAS API ${res.status}: ${body || "erro desconhecido"}`,
-        res.status,
+        isProduction
+          ? "Não foi possível processar o pagamento. Verifique os dados e tente novamente."
+          : `ASAAS API ${res.status}: ${body || "erro desconhecido"}`,
+        // 401/403 do ASAAS são falhas da nossa credencial, não da sessão do
+        // usuário: devolver 401 faria o front tentar refresh e deslogar.
+        res.status === 401 || res.status === 403 || res.status >= 500
+          ? 502
+          : res.status,
       );
     }
 
@@ -172,7 +189,17 @@ export class AsaasPaymentProvider implements IPaymentProvider {
 
   async handleWebhook(rawBody: Buffer, token?: string): Promise<WebhookEvent> {
     const authToken = process.env.ASAAS_WEBHOOK_AUTH_TOKEN;
-    if (authToken && token !== authToken) {
+
+    if (!authToken) {
+      // Fail closed em produção: sem token configurado, qualquer um poderia
+      // forjar um evento de pagamento.
+      if (process.env.NODE_ENV === "production") {
+        throw new HttpException(
+          "Webhook do ASAAS não configurado: defina ASAAS_WEBHOOK_AUTH_TOKEN.",
+          503,
+        );
+      }
+    } else if (!token || !safeEqual(token, authToken)) {
       throw new HttpException("Token de webhook inválido", 401);
     }
 
@@ -258,7 +285,7 @@ export class AsaasPaymentProvider implements IPaymentProvider {
     }
   }
 
-  private mapAsaasEvent(event: string): ChargeStatus {
+  private mapAsaasEvent(event: string): ChargeStatus | null {
     switch (event) {
       case "PAYMENT_CONFIRMED":
       case "PAYMENT_RECEIVED":
@@ -274,8 +301,17 @@ export class AsaasPaymentProvider implements IPaymentProvider {
         return "cancelled";
       default:
         // Eventos não mapeados (ex.: PAYMENT_CREATED, PAYMENT_UPDATED,
-        // PAYMENT_CHECKOUT_VIEWED) são ignorados sem quebrar o fluxo.
-        return "pending";
+        // PAYMENT_CHECKOUT_VIEWED) são ignorados — nunca devem rebaixar o
+        // status de uma doação já paga.
+        return null;
     }
   }
+}
+
+/** Comparação em tempo constante para o token do webhook. */
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
 }

@@ -11,6 +11,10 @@ export class DonationRepository {
     return await Donation.findById(id);
   }
 
+  async findByPublicId(publicId: string): Promise<IDonation | null> {
+    return await Donation.findOne({ publicId });
+  }
+
   async findByProviderChargeId(providerChargeId: string): Promise<IDonation | null> {
     return await Donation.findOne({ providerChargeId });
   }
