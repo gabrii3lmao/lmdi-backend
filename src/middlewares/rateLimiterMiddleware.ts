@@ -79,3 +79,15 @@ export const tokenLimiter = rateLimit({
   ),
   store: createStore("rl:token:"),
 });
+
+// SUAP (autenticação/importação): 5 tentativas por 15 min; sucessos não contam.
+export const suapLimiter = rateLimit({
+  ...baseOptions,
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  message: tooManyRequests(
+    "Muitas tentativas de conexão com o SUAP. Tente novamente em alguns minutos.",
+  ),
+  store: createStore("rl:suap:"),
+});

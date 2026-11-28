@@ -9,6 +9,45 @@ export class ClassRepository {
     return await Class.create(classData);
   }
 
+  async upsertBySuapDiario(
+    teacherId: string,
+    classData: Partial<IClass> & { suapDiarioId: number },
+  ): Promise<{ doc: IClass; wasCreated: boolean }> {
+    const existing = await Class.findOne({
+      teacherId,
+      suapDiarioId: classData.suapDiarioId,
+    });
+
+    if (existing) {
+      const doc = await Class.findByIdAndUpdate(
+        existing._id,
+        { $set: classData },
+        { returnDocument: "after" },
+      );
+
+      return { doc: doc!, wasCreated: false };
+    }
+
+    try {
+      const doc = await Class.create({ ...classData, teacherId });
+      return { doc, wasCreated: true };
+    } catch (error) {
+      // Corrida entre duas importações simultâneas: o índice único barra a
+      // segunda criação, então atualizamos o documento que já existe.
+      if ((error as { code?: number }).code === 11000) {
+        const doc = await Class.findOneAndUpdate(
+          { teacherId, suapDiarioId: classData.suapDiarioId },
+          { $set: classData },
+          { returnDocument: "after" },
+        );
+
+        return { doc: doc!, wasCreated: false };
+      }
+
+      throw error;
+    }
+  }
+
   async findAllByTeacher(teacherId: string): Promise<IClass[]> {
     return await Class.find({ teacherId });
   }

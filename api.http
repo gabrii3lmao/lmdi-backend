@@ -187,3 +187,44 @@ Authorization: Bearer {{accessToken}}
 ### GET /api/submissions/:submissionId/answers — Get submission answers
 GET {{baseUrl}}/submissions/{{submissionId}}/answers
 Authorization: Bearer {{accessToken}}
+
+### ==========================================
+### SUAP — Importação de turmas (requer autenticação)
+### ==========================================
+
+### POST /api/suap/authenticate — Conecta a conta do SUAP (matrícula + senha)
+POST {{baseUrl}}/suap/authenticate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "username": "202612345678",
+  "password": "sua-senha-suap"
+}
+
+### GET /api/suap/periods — Períodos letivos disponíveis (usa o refresh token salvo)
+GET {{baseUrl}}/suap/periods
+Authorization: Bearer {{accessToken}}
+
+### GET /api/suap/diarios — Prévia dos diários de um período
+GET {{baseUrl}}/suap/diarios?ano=2026&periodo=2
+Authorization: Bearer {{accessToken}}
+
+### POST /api/suap/import — Cria/atualiza as turmas a partir dos diários
+POST {{baseUrl}}/suap/import
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "ano": 2026,
+  "periodo": 2,
+  "diarioIds": [12345]
+}
+
+### GET /api/suap/status — Status da conexão
+GET {{baseUrl}}/suap/status
+Authorization: Bearer {{accessToken}}
+
+### DELETE /api/suap/connection — Desconecta a conta do SUAP
+DELETE {{baseUrl}}/suap/connection
+Authorization: Bearer {{accessToken}}

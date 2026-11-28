@@ -6,6 +6,7 @@ import Exam from "../modules/Exams/Exam.model.js";
 import Submission from "../modules/Submission/Submission.model.js";
 import User from "../modules/Users/userModel.js";
 import Donation from "../modules/Payment/Donation.model.js";
+import SuapConnection from "../modules/Suap/SuapConnection.model.js";
 
 const models = [
   { name: "Class", model: Class },
@@ -13,6 +14,7 @@ const models = [
   { name: "Submission", model: Submission },
   { name: "User", model: User },
   { name: "Donation", model: Donation },
+  { name: "SuapConnection", model: SuapConnection },
 ];
 
 async function syncIndexes() {

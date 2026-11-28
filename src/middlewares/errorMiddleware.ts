@@ -8,7 +8,10 @@ function errorMiddleware(
   _next: NextFunction,
 ) {
   if (error instanceof HttpException) {
-    return res.status(error.statusCode).json({ message: error.message });
+    return res.status(error.statusCode).json({
+      message: error.message,
+      ...(error.code ? { code: error.code } : {}),
+    });
   }
 
   if (error instanceof Error) {
