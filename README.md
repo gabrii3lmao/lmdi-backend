@@ -9,7 +9,7 @@
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=fff)](https://socket.io/)
 [![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=fff)](https://zod.dev/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](https://www.docker.com/)
-[![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)](/)
+[![Status](https://img.shields.io/badge/status-encerrado%20-green)](/)
 
 **Backend da plataforma Let Me Do It** — API REST + WebSocket que automatiza a correção de provas e gabaritos usando Inteligência Artificial. Consumido pelo frontend (SPA Vue 3) e responsável por autenticação, dados, filas assíncronas, geração de provas e pagamentos.
 
